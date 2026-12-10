@@ -218,6 +218,12 @@
 
                     <!-- Pestaña 2: Muro en Vivo (Supabase) -->
                     <div id="tabPanelLiveFeed" class="hidden space-y-5">
+                        <!-- AVISO DE REGLAS -->
+                        <div class="p-3.5 bg-red-950/30 border border-red-500/30 rounded-xl text-xs text-slate-300 flex items-start gap-2">
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+                            <p><strong class="text-red-400">Reglas de Convivencia:</strong> Este es un espacio ciudadano de respeto. Los mensajes con insultos, burlas, discriminación o desinformación serán bloqueados automáticamente y eliminados.</p>
+                        </div>
+
                         <!-- Formulario de Comentario -->
                         <form id="liveCommentForm" class="panel-card rounded-2xl p-5 space-y-4">
                             <div class="flex items-center justify-between">
@@ -406,11 +412,36 @@
     <!-- SCRIPTS -->
     <script>
         // ==========================================
-        // CONFIGURACIÓN DE SUPABASE (URL Y LLAVE PERFECTAS)
+        // CONFIGURACIÓN DE SUPABASE
         // ==========================================
         const SUPABASE_URL = 'https://fhjujaxfqodbhbvcenqg.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_blKxdkUmRl2-lJ5JbqiVvA_yrin1Vey';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ==========================================
+        // FILTRO DE MALAS PALABRAS (PERÚ / TRUJILLO)
+        // Puedes agregar más palabras dentro de las comillas separadas por comas
+        // ==========================================
+        const PALABRAS_PROHIBIDAS = [
+            // Insultos generales
+            'tonto', 'tonta', 'idiota', 'estupido', 'estupida', 'imbecil', 'bruto', 'bruta', 'tarado', 'tarada', 'mongol', 'baboso', 'babosa', 'sonzo', 'sonza', 'gil', 'pendejo', 'pendeja', 'animal', 'basura',
+            // Peruanismos y jerga
+            'huevon', 'huevona', 'huevada', 'webon', 'webona', 'webada', 'cojudo', 'cojuda', 'conchudo', 'conchuda', 'concha', 'cholo', 'chola', 'indio', 'india', 'serrano', 'serrana', 'chusma', 'cabro', 'cabrona', 'marica', 'maricon', 'trolo', 'zorra', 'perra', 'puta', 'puto', 'cabron', 'cabrona', 'mierda', 'cagar', 'cagada', 'cojudez', 'chibolo', 'chibola', 'lorna', 'loco', 'loca',
+            // Jerga trujillana / regional
+            'checo', 'lompa', 'pata', 'causa', 'choche', 'punto', 'cocho', 'cocha', 'ratero', 'ratera', 'lambayecano', 'piurano', 'piurana', 'chiclayano', 'chiclayana'
+        ];
+
+        // Función para quitar tildes y diacríticos
+        function normalizarTexto(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        function contieneMalasPalabras(texto) {
+            if (!texto) return false;
+            const textoNormalizado = normalizarTexto(texto);
+            // Revisa si alguna palabra de la lista está dentro del texto
+            return PALABRAS_PROHIBIDAS.some(palabra => textoNormalizado.includes(palabra));
+        }
 
         // ==========================================
         // 1. Galería de imágenes
@@ -558,6 +589,12 @@
             const mensaje = document.getElementById('commentMessage').value.trim();
 
             if (!mensaje) return;
+
+            // 🛡️ FILTRO DE PALABRAS: Revisa nombre y mensaje
+            if (contieneMalasPalabras(mensaje) || contieneMalasPalabras(nombre)) {
+                alert('⚠️ Por favor, mantengamos el respeto. Tu mensaje contiene lenguaje inapropiado y no será publicado.');
+                return; // Detiene el envío
+            }
 
             btn.disabled = true;
             btn.innerHTML = 'Publicando...';
