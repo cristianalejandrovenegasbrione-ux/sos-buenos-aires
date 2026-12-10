@@ -419,8 +419,7 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         // ==========================================
-        // FILTRO DE MALAS PALABRAS (PERÚ / TRUJILLO)
-        // Puedes agregar más palabras dentro de las comillas separadas por comas
+        // FILTRO DE MALAS PALABRAS ACTUALIZADO
         // ==========================================
         const PALABRAS_PROHIBIDAS = [
             // Insultos generales
@@ -428,7 +427,9 @@
             // Peruanismos y jerga
             'huevon', 'huevona', 'huevada', 'webon', 'webona', 'webada', 'cojudo', 'cojuda', 'conchudo', 'conchuda', 'concha', 'cholo', 'chola', 'indio', 'india', 'serrano', 'serrana', 'chusma', 'cabro', 'cabrona', 'marica', 'maricon', 'trolo', 'zorra', 'perra', 'puta', 'puto', 'cabron', 'cabrona', 'mierda', 'cagar', 'cagada', 'cojudez', 'chibolo', 'chibola', 'lorna', 'loco', 'loca',
             // Jerga trujillana / regional
-            'checo', 'lompa', 'pata', 'causa', 'choche', 'punto', 'cocho', 'cocha', 'ratero', 'ratera', 'lambayecano', 'piurano', 'piurana', 'chiclayano', 'chiclayana'
+            'checo', 'lompa', 'pata', 'causa', 'choche', 'punto', 'cocho', 'cocha', 'ratero', 'ratera', 'lambayecano', 'piurano', 'piurana', 'chiclayano', 'chiclayana',
+            // NUEVAS PALABRAS (De las capturas)
+            'carajo', 'ctmr', 'ctm', 'pinga', 'pingas', 'cachar', 'droga', 'drogas', 'penetrar', 'sexo', 'sexual', 'culo', 'culos', 'fumones', 'marihuana', 'marihuanas', 'gay', 'gays', 'prostitucion', 'prostituta', 'prostitutas'
         ];
 
         // Función para quitar tildes y diacríticos
