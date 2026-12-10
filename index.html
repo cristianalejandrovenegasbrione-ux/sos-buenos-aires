@@ -3,20 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOS BUENOS AIRES · Emergencia Costera | Víctor Larco Herrera, Trujillo</title>
-    <meta name="description" content="Plataforma ciudadana independiente de monitoreo costero, mapa interactivo de puntos críticos, denuncia oficial y alerta sanitaria en Buenos Aires, Víctor Larco Herrera, Trujillo.">
+    <title>SOS BUENOS AIRES · Emergencia Costera | Víctor Larco Herrera</title>
+    <meta name="description" content="Plataforma ciudadana de monitoreo costero, mapa de puntos críticos, denuncia oficial y alerta sanitaria en Buenos Aires, Víctor Larco Herrera, Trujillo.">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Inter + Oswald -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Leaflet.js 1.9.4 (Mapa Interactivo Sin API Key) -->
+    <!-- Leaflet.js (Mapas) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- PapaParse (Para leer el Excel/CSV sin errores) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -44,122 +47,46 @@
 
     <style>
         :root { color-scheme: dark; }
-        body {
-            background-color: #090c10;
-            color: #f1f5f9;
-            overflow-x: hidden;
-        }
+        body { background-color: #090c10; color: #f1f5f9; overflow-x: hidden; }
 
-        /* Custom Scrollbar */
+        /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #090c10; }
         ::-webkit-scrollbar-thumb { background: #263040; border-radius: 999px; }
         ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
 
-        /* Editorial Hairlines & Glassmorphism */
         .hairline { border-color: rgba(241, 245, 249, 0.08); }
-        .glass-nav {
-            background: rgba(9, 12, 16, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-        .panel-card {
-            background: #0f141c;
-            border: 1px solid rgba(241, 245, 249, 0.08);
-        }
+        .glass-nav { background: rgba(9, 12, 16, 0.92); backdrop-filter: blur(16px); }
+        .panel-card { background: #0f141c; border: 1px solid rgba(241, 245, 249, 0.08); }
 
-        /* Somber, High-Contrast Coastal Atmosphere (GPU-accelerated & seamless) */
+        /* Estilo de fotos */
         .photo-somber {
-            filter: grayscale(0.68) contrast(1.34) brightness(0.80);
+            filter: grayscale(0.5) contrast(1.2) brightness(0.85);
             transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: transform;
         }
         .vignette-somber {
             box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), inset 0 0 22px rgba(153, 27, 27, 0.28);
         }
 
-        /* Keep sections visible immediately; subtle smooth entrance without hiding content */
-        .reveal {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Leaflet Dark Mode Customizations & Pulsing Markers */
-        .leaflet-container {
-            background: #090c10;
-            font-family: 'Inter', system-ui, sans-serif;
-            z-index: 10;
-        }
-        .leaflet-popup-content-wrapper {
-            background: #0f141c;
-            color: #f1f5f9;
-            border: 1px solid rgba(241, 245, 249, 0.14);
-            border-radius: 12px;
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7);
-        }
-        .leaflet-popup-tip {
-            background: #0f141c;
-            border: 1px solid rgba(241, 245, 249, 0.14);
-        }
-        .leaflet-popup-close-button {
-            color: #94a3b8 !important;
-        }
-        .pulse-marker {
-            position: relative;
-            width: 16px;
-            height: 16px;
-        }
-        .pulse-marker .ring {
-            position: absolute;
-            inset: -6px;
-            border-radius: 9999px;
-            opacity: 0.65;
-            animation: markerPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-        }
-        .pulse-marker .dot {
-            position: relative;
-            width: 16px;
-            height: 16px;
-            border-radius: 9999px;
-            border: 2px solid #ffffff;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
-        }
-        @keyframes markerPing {
-            75%, 100% {
-                transform: scale(2.1);
-                opacity: 0;
-            }
-        }
+        /* Leaflet Map */
+        .leaflet-container { background: #090c10; font-family: 'Inter', sans-serif; z-index: 10; }
+        .leaflet-popup-content-wrapper { background: #0f141c; color: #f1f5f9; border: 1px solid rgba(241, 245, 249, 0.14); border-radius: 12px; }
+        .leaflet-popup-tip { background: #0f141c; }
+        .leaflet-popup-close-button { color: #94a3b8 !important; }
+        
+        .pulse-marker { position: relative; width: 16px; height: 16px; }
+        .pulse-marker .ring { position: absolute; inset: -6px; border-radius: 9999px; opacity: 0.65; animation: markerPing 1.8s infinite; }
+        .pulse-marker .dot { position: relative; width: 16px; height: 16px; border-radius: 9999px; border: 2px solid #ffffff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.85); }
+        @keyframes markerPing { 75%, 100% { transform: scale(2.1); opacity: 0; } }
     </style>
-
-    <!-- Fallback SVG Generator -->
-    <script>
-        function handleImgError(img, filename) {
-            if (img.dataset.fallbackApplied) return;
-            img.dataset.fallbackApplied = 'true';
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
-                    <rect width="800" height="540" fill="#0f141c"/>
-                    <rect x="24" y="24" width="752" height="492" rx="14" fill="none" stroke="#dc2626" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
-                    <text x="400" y="262" text-anchor="middle" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="22" font-weight="700">Sube ${filename} al repositorio</text>
-                    <text x="400" y="296" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="14">Nombre exacto en minúsculas junto a index.html</text>
-                </svg>
-            `.trim();
-            img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-            img.classList.remove('photo-somber');
-        }
-    </script>
 </head>
 <body class="font-sans antialiased bg-base text-slate-100 selection:bg-red-600 selection:text-white">
 
-    <!-- =======================================================================
-         1. STICKY GLASSMORPHISM NAVBAR + READING PROGRESS BAR
-         ======================================================================= -->
+    <!-- NAVBAR -->
     <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b hairline">
         <div class="h-[2px] w-full bg-white/5 overflow-hidden">
             <div id="readingProgress" class="h-full bg-gradient-to-r from-red-600 via-amber-500 to-red-500 w-0 transition-[width] duration-75"></div>
         </div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="#" class="flex items-center gap-3">
                 <span class="relative flex h-2.5 w-2.5">
@@ -167,15 +94,10 @@
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
                 </span>
                 <div>
-                    <div class="font-display font-bold text-lg tracking-wide text-white leading-none">
-                        SOS <span class="text-red-500">BUENOS AIRES</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">
-                        Víctor Larco · Trujillo
-                    </div>
+                    <div class="font-display font-bold text-lg tracking-wide text-white leading-none">SOS <span class="text-red-500">BUENOS AIRES</span></div>
+                    <div class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Víctor Larco · Trujillo</div>
                 </div>
             </a>
-
             <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400">
                 <a href="#centro-vivo" class="hover:text-white transition-colors">Centro Vivo</a>
                 <a href="#evidencia" class="hover:text-white transition-colors">Evidencia</a>
@@ -183,289 +105,124 @@
                 <a href="#dengue" class="hover:text-white transition-colors">Dengue</a>
                 <a href="#responsables" class="hover:text-white transition-colors">Responsables</a>
             </nav>
-
             <div class="flex items-center gap-2.5">
                 <a href="#centro-vivo" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition shadow-lg shadow-red-950/50">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                    <span>Reportar</span>
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> <span>Reportar</span>
                 </a>
-                <button id="mobileNavBtn" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" aria-label="Abrir menú">
+                <button id="mobileNavBtn" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
-
         <!-- Mobile Menu -->
         <div id="mobileNavMenu" class="hidden md:hidden bg-surface border-t hairline px-4 py-3 space-y-1">
-            <a href="#centro-vivo" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Centro Vivo &amp; Mapa</a>
-            <a href="#evidencia" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Evidencia Fotográfica (6)</a>
-            <a href="#causa" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Causa: Puerto de Salaverry</a>
-            <a href="#dengue" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">El Niño y Dengue</a>
-            <a href="#responsables" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Responsables</a>
+            <a href="#centro-vivo" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Centro Vivo &amp; Mapa</a>
+            <a href="#evidencia" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Evidencia (6)</a>
+            <a href="#causa" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Causa: Salaverry</a>
+            <a href="#dengue" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">El Niño y Dengue</a>
         </div>
     </header>
 
-    <!-- =======================================================================
-         2. HERO SECTION (foto1.jpg backdrop + somber evidence highlight)
-         ======================================================================= -->
+    <!-- HERO -->
     <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-20 overflow-hidden border-b hairline">
-        <!-- Ocean Swell Backdrop -->
         <div class="absolute inset-0 -z-20">
-            <img src="foto1.jpg" alt="Oleaje intenso golpeando el enrocado en Buenos Aires" fetchpriority="high" decoding="async" onerror="handleImgError(this, 'foto1.jpg')" class="w-full h-full object-cover photo-somber opacity-35 scale-[1.02]">
+            <!-- IMAGEN 1: Oleaje -->
+            <img src="assets/oleaje-rocas.jpg" alt="Oleaje golpeando el enrocado" class="w-full h-full object-cover photo-somber opacity-35 scale-[1.02]">
         </div>
         <div class="absolute inset-0 bg-gradient-to-b from-base/90 via-base/75 to-base -z-10"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-base via-base/70 to-transparent -z-10"></div>
-
+        
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-12 gap-12 items-center">
-                <!-- Left: Headline & CTAs -->
                 <div class="lg:col-span-7 space-y-6">
                     <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/15 border border-red-500/30 text-red-400 text-xs font-semibold tracking-wider uppercase">
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                        Alerta Ciudadana · Víctor Larco Herrera, Trujillo
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> Alerta Ciudadana · Víctor Larco
                     </div>
-
                     <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-[1.04]">
                         EL MAR YA ESTÁ EN NUESTRAS CALLES. <span class="text-red-500">Y EL NIÑO NO VA A ESPERAR.</span>
                     </h1>
-
                     <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                        El litoral de Buenos Aires pierde entre <strong class="text-white">7 y 12 metros cada año</strong> por la retención de arena en Salaverry. El enrocado provisional cede ante el oleaje, las pozas detrás de las rocas multiplican el dengue y la obra definitiva del MTC sigue postergada.
+                        El litoral de Buenos Aires pierde entre <strong class="text-white">7 y 12 metros cada año</strong>. El enrocado provisional cede ante el oleaje, las pozas detrás de las rocas multiplican el dengue y la obra definitiva del MTC sigue postergada.
                     </p>
-
                     <div class="flex flex-wrap items-center gap-3.5 pt-2">
                         <a href="#centro-vivo" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white font-semibold text-sm px-6 py-3.5 rounded-xl transition shadow-xl shadow-red-950/50">
-                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-                            Reportar Punto Crítico
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i> Reportar Punto Crítico
                         </a>
-                        <button onclick="shareGeneralWhatsApp()" class="inline-flex items-center gap-2 bg-elevated hover:bg-white/10 text-white border hairline font-semibold text-sm px-6 py-3.5 rounded-xl transition cursor-pointer">
-                            <i data-lucide="share-2" class="w-4 h-4 text-emerald-400"></i>
-                            Compartir por WhatsApp
-                        </button>
                     </div>
                 </div>
-
-                <!-- Right: Evidence Showcase (foto5.jpg) -->
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
                     <div class="w-full max-w-md panel-card rounded-2xl p-3 shadow-2xl shadow-black/80">
-                        <div class="relative rounded-xl overflow-hidden bg-black border hairline vignette-somber cursor-pointer group" onclick="openLightboxBySrc('foto5.jpg')">
-                            <img src="foto5.jpg" alt="Agua estancada detrás del enrocado frente a viviendas de Buenos Aires" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-72 sm:h-80 object-cover photo-somber group-hover:scale-105">
+                        <div class="relative rounded-xl overflow-hidden bg-black border hairline vignette-somber cursor-pointer group" onclick="openLightboxBySrc('assets/agua-estancada.jpg')">
+                            <!-- IMAGEN 2: Agua estancada -->
+                            <img src="assets/agua-estancada.jpg" alt="Agua estancada" class="w-full h-72 sm:h-80 object-cover photo-somber group-hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-transparent to-black/25 pointer-events-none"></div>
-                            <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider bg-red-600/90 text-white px-2.5 py-1 rounded">
-                                Registro en Campo · 21 Oct 2026
-                            </span>
+                            <span class="absolute top-3 left-3 text-[10px] font-bold uppercase bg-red-600/90 text-white px-2.5 py-1 rounded">Registro en Campo</span>
                             <div class="absolute bottom-3 inset-x-3 pointer-events-none">
-                                <div class="font-display font-bold text-base text-white uppercase leading-tight">
-                                    Laguna estancada detrás del enrocado
-                                </div>
+                                <div class="font-display font-bold text-base text-white uppercase leading-tight">Laguna estancada detrás del enrocado</div>
                                 <p class="text-xs text-slate-300 mt-0.5">Filtración marina y foco activo de dengue a metros de las casas.</p>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-3 px-1">
-                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Evidencia Vecinal</span>
-                            <div class="flex items-center gap-2">
-                                <button onclick="openLightboxBySrc('foto5.jpg')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-elevated hover:bg-white/10 px-3 py-1.5 rounded-lg border hairline transition cursor-pointer">
-                                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-                                    Ampliar
-                                </button>
-                                <button onclick="shareGeneralWhatsApp()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/25 transition cursor-pointer">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                    WhatsApp
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 4 Clean KPI Cards -->
             <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="panel-card rounded-xl p-5">
-                    <div class="font-display font-bold text-3xl text-white">7–12 <span class="text-red-500 text-xl">m/año</span></div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Erosión costera activa</div>
-                </div>
-                <div class="panel-card rounded-xl p-5">
-                    <div class="font-display font-bold text-3xl text-white">~10,000</div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Vecinos en riesgo directo</div>
-                </div>
-                <div class="panel-card rounded-xl p-5">
-                    <div class="font-display font-bold text-3xl text-white">+2 <span class="text-amber-500 text-xl">km</span></div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Enrocado debilitado</div>
-                </div>
-                <div class="panel-card rounded-xl p-5">
-                    <div class="font-display font-bold text-3xl text-white">+S/ 300 <span class="text-slate-400 text-xl">M</span></div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Obra pendiente en el MTC</div>
-                </div>
+                <div class="panel-card rounded-xl p-5"><div class="font-display font-bold text-3xl text-white">7–12 <span class="text-red-500 text-xl">m/año</span></div><div class="text-xs sm:text-sm text-slate-400 mt-1">Erosión costera activa</div></div>
+                <div class="panel-card rounded-xl p-5"><div class="font-display font-bold text-3xl text-white">~10,000</div><div class="text-xs sm:text-sm text-slate-400 mt-1">Vecinos en riesgo directo</div></div>
+                <div class="panel-card rounded-xl p-5"><div class="font-display font-bold text-3xl text-white">+2 <span class="text-amber-500 text-xl">km</span></div><div class="text-xs sm:text-sm text-slate-400 mt-1">Enrocado debilitado</div></div>
+                <div class="panel-card rounded-xl p-5"><div class="font-display font-bold text-3xl text-white">+S/ 300 <span class="text-slate-400 text-xl">M</span></div><div class="text-xs sm:text-sm text-slate-400 mt-1">Obra pendiente en el MTC</div></div>
             </div>
         </div>
     </section>
 
-    <!-- =======================================================================
-         3. COMMAND CENTER (#centro-vivo): GOOGLE FORMS + LEAFLET LIVE MAP
-         ======================================================================= -->
-    <section id="centro-vivo" class="py-20 sm:py-24 border-b hairline reveal">
+    <!-- CENTRO VIVO (FORM + MAPA) -->
+    <section id="centro-vivo" class="py-20 sm:py-24 border-b hairline">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl mb-10">
-                <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">01 · Centro de Comando Ciudadano</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
-                    Denuncia oficial y mapa interactivo de puntos críticos
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base mt-2">
-                    Registra tu denuncia en el formulario oficial para el expediente vecinal o marca un punto de peligro directamente sobre el mapa interactivo.
-                </p>
+                <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">01 · Centro de Comando</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">Denuncia oficial y mapa interactivo</h2>
             </div>
 
             <div class="grid lg:grid-cols-12 gap-8 items-start">
-                <!-- LEFT COLUMN (6 cols): Tabbed Interface -->
+                <!-- Formulario -->
                 <div class="lg:col-span-6 space-y-5">
                     <div class="inline-flex w-full sm:w-auto p-1 bg-surface rounded-xl border hairline">
-                        <button id="tabBtnForm" onclick="switchCommandTab('form')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition cursor-pointer flex items-center justify-center gap-2">
-                            <i data-lucide="file-text" class="w-4 h-4"></i>
-                            Formulario Oficial
-                        </button>
-                        <button id="tabBtnMapPin" onclick="switchCommandTab('mappin')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-2">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i>
-                            Marcar en el Mapa
+                        <button class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white flex items-center justify-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> Formulario Oficial
                         </button>
                     </div>
-
-                    <!-- TAB 1: Official Google Form -->
-                    <div id="tabPanelForm" class="panel-card rounded-2xl overflow-hidden">
+                    <div class="panel-card rounded-2xl overflow-hidden">
                         <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3 bg-elevated/60">
                             <div>
-                                <h3 class="font-semibold text-white text-sm sm:text-base">Ficha Oficial de Reporte Vecinal</h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Guarda tu denuncia en la base de datos ciudadana de SOS Buenos Aires.</p>
+                                <h3 class="font-semibold text-white text-sm sm:text-base">Ficha Oficial de Reporte</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Guarda tu denuncia en la base de datos ciudadana.</p>
                             </div>
-                            <a href="https://docs.google.com/forms/d/e/1FAIpQLSeBzY2YshzzQl24jJtOBqH9quaH85e388znBNmgsCln8xJ5WA/viewform" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-surface hover:bg-white/10 px-3 py-2 rounded-lg border hairline transition">
-                                <span>Abrir</span>
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </a>
                         </div>
                         <div class="bg-white">
-                            <iframe
-                                src="https://docs.google.com/forms/d/e/1FAIpQLSeBzY2YshzzQl24jJtOBqH9quaH85e388znBNmgsCln8xJ5WA/viewform?embedded=true"
-                                width="100%"
-                                height="580"
-                                frameborder="0"
-                                marginheight="0"
-                                marginwidth="0"
-                                title="Formulario Oficial SOS Buenos Aires"
-                                loading="lazy">
-                                Cargando formulario oficial...
-                            </iframe>
-                        </div>
-                    </div>
-
-                    <!-- TAB 2: Quick Live Map Pin (Starts empty, ready to fill) -->
-                    <div id="tabPanelMapPin" class="hidden space-y-5">
-                        <form id="quickPinForm" class="panel-card rounded-2xl p-5 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="font-semibold text-white text-base">Marcar alerta en el mapa</h3>
-                                <button type="button" onclick="captureGPS()" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg border border-amber-500/25 transition cursor-pointer">
-                                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-                                    <span id="gpsBtnLabel">Usar mi GPS</span>
-                                </button>
-                            </div>
-
-                            <div class="p-3 rounded-xl bg-base border hairline text-xs text-slate-300 flex items-center justify-between gap-2">
-                                <span id="coordStatusText">Toca cualquier punto del mapa para elegir la ubicación exacta:</span>
-                                <span id="coordBadge" class="font-mono text-[11px] text-red-400 shrink-0">-8.1430, -79.0575</span>
-                            </div>
-                            <input type="hidden" id="pinLat" value="-8.1430">
-                            <input type="hidden" id="pinLng" value="-79.0575">
-
-                            <div class="grid sm:grid-cols-2 gap-3.5">
-                                <div>
-                                    <label for="pinSector" class="block text-xs text-slate-400 mb-1.5">Sector</label>
-                                    <select id="pinSector" class="w-full bg-base border hairline text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-500">
-                                        <option value="Buenos Aires Sur">Buenos Aires Sur</option>
-                                        <option value="Buenos Aires Centro">Buenos Aires Centro</option>
-                                        <option value="Buenos Aires Norte">Buenos Aires Norte</option>
-                                        <option value="Límite Huanchaco">Límite Huanchaco</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="pinCategory" class="block text-xs text-slate-400 mb-1.5">Categoría</label>
-                                    <select id="pinCategory" class="w-full bg-base border hairline text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-500">
-                                        <option value="enrocado">Colapso de Enrocado</option>
-                                        <option value="inundacion">Inundación / Oleaje</option>
-                                        <option value="dengue">Foco de Dengue / Agua Estancada</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label for="pinDesc" class="block text-xs text-slate-400 mb-1.5">Descripción breve</label>
-                                <textarea id="pinDesc" rows="2" required placeholder="Ej: Rocas hundidas frente a calle Colón, agua ingresando a la vereda..." class="w-full bg-base border hairline text-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-red-500 resize-none"></textarea>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-end gap-2.5">
-                                <button type="submit" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
-                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                                    Agregar Pin al Mapa
-                                </button>
-                            </div>
-                        </form>
-
-                        <!-- Empty-by-default list ready for neighbors to fill -->
-                        <div class="panel-card rounded-2xl p-5">
-                            <div class="flex items-center justify-between pb-3 border-b hairline">
-                                <h4 class="font-semibold text-white text-sm">Tus alertas marcadas en el mapa</h4>
-                                <span id="alertCountBadge" class="text-xs font-mono bg-elevated text-slate-300 px-2 py-0.5 rounded">0</span>
-                            </div>
-                            <div id="recentAlertsList" class="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                            <!-- PEGA AQUÍ TU FORMULARIO DE GOOGLE -->
+                            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeBzY2YshzzQl24jJtOBqH9quaH85e388znBNmgsCln8xJ5WA/viewform?embedded=true" width="100%" height="580" frameborder="0" marginheight="0" marginwidth="0" loading="lazy">Cargando formulario...</iframe>
                         </div>
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN (6 cols): Interactive Leaflet Map (100% Free, Zero API Keys) -->
+                <!-- Mapa Leaflet -->
                 <div class="lg:col-span-6 space-y-4">
                     <div class="panel-card rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
-                        <div class="p-4 border-b hairline bg-elevated/60 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                                    <h3 class="font-semibold text-white text-sm">Mapa Crítico · Buenos Aires</h3>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <select id="mapTileSelect" onchange="switchMapLayer(this.value)" class="bg-base border hairline text-slate-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none">
-                                        <option value="osm">Mapa Calles (OSM)</option>
-                                        <option value="sat">Satélite (ESRI)</option>
-                                        <option value="dark">Oscuro (ESRI)</option>
-                                    </select>
-                                    <button onclick="centerOnBuenosAires()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-200 bg-base hover:bg-white/10 px-2.5 py-1.5 rounded-lg border hairline transition cursor-pointer">
-                                        <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-red-400"></i>
-                                        <span>Centrar</span>
-                                    </button>
-                                </div>
+                        <div class="p-4 border-b hairline bg-elevated/60 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                                <h3 class="font-semibold text-white text-sm">Mapa Crítico · Buenos Aires</h3>
                             </div>
-
-                            <div id="mapFilterPills" class="flex flex-wrap gap-1.5">
-                                <button data-filter="all" class="map-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-base cursor-pointer transition">Todos</button>
-                                <button data-filter="enrocado" class="map-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-base text-slate-400 hover:text-white border hairline cursor-pointer transition">Enrocado</button>
-                                <button data-filter="inundacion" class="map-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-base text-slate-400 hover:text-white border hairline cursor-pointer transition">Inundación</button>
-                                <button data-filter="dengue" class="map-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-base text-slate-400 hover:text-white border hairline cursor-pointer transition">Dengue</button>
-                                <button data-filter="causa" class="map-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-base text-slate-400 hover:text-white border hairline cursor-pointer transition">Causa Raíz</button>
-                            </div>
+                            <button onclick="centerOnBuenosAires()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-200 bg-base hover:bg-white/10 px-2.5 py-1.5 rounded-lg border hairline transition">
+                                <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-red-400"></i> Centrar
+                            </button>
                         </div>
-
-                        <div id="leafletMap" class="w-full h-[460px] bg-base"></div>
-
+                        <div id="leafletMap" class="w-full h-[500px] bg-base"></div>
                         <div class="p-4 border-t hairline bg-elevated/70">
                             <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Llamada Directa de Emergencia</div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <a href="tel:115" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-red-600/20 border hairline hover:border-red-500/40 transition">
-                                    <span class="text-xs text-slate-300">Defensa Civil</span>
-                                    <span class="font-display font-bold text-sm text-red-400">115</span>
-                                </a>
-                                <a href="tel:+51991450999" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-amber-500/15 border hairline hover:border-amber-500/40 transition">
-                                    <span class="text-xs text-slate-300">COER LL</span>
-                                    <span class="font-display font-bold text-sm text-amber-400">991 450 999</span>
-                                </a>
-                                <a href="tel:+51949418268" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-sky-500/15 border hairline hover:border-sky-500/40 transition">
-                                    <span class="text-xs text-slate-300">Serenazgo VLH</span>
-                                    <span class="font-display font-bold text-sm text-sky-400">949 418 268</span>
-                                </a>
+                                <a href="tel:115" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-red-600/20 border hairline transition"><span class="text-xs text-slate-300">Defensa Civil</span><span class="font-bold text-sm text-red-400">115</span></a>
+                                <a href="tel:+51991450999" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-amber-500/15 border hairline transition"><span class="text-xs text-slate-300">COER LL</span><span class="font-bold text-sm text-amber-400">991 450 999</span></a>
+                                <a href="tel:+51949418268" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-base hover:bg-sky-500/15 border hairline transition"><span class="text-xs text-slate-300">Serenazgo</span><span class="font-bold text-sm text-sky-400">949 418 268</span></a>
                             </div>
                         </div>
                     </div>
@@ -474,1010 +231,266 @@
         </div>
     </section>
 
-    <!-- =======================================================================
-         4. EVIDENCE GALLERY (#evidencia) — 6 BALANCED PHOTOS (2x3 DESKTOP GRID)
-         ======================================================================= -->
-    <section id="evidencia" class="py-20 sm:py-24 border-b hairline reveal">
+    <!-- GALERÍA DE EVIDENCIA -->
+    <section id="evidencia" class="py-20 sm:py-24 border-b hairline">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl mb-10">
                 <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">02 · Archivo Fotográfico</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
-                    Evidencia documentada en el borde costero
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base mt-2">
-                    Registros en campo que muestran el impacto del oleaje, la cercanía a las viviendas en Buenos Aires y la acumulación de arena en Salaverry.
-                </p>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">Evidencia documentada</h2>
             </div>
-
             <div id="bentoGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4"></div>
         </div>
     </section>
 
-    <!-- =======================================================================
-         5. ROOT CAUSE (#causa): foto7.jpg (PUERTO SALAVERRY) + SIMULATOR
-         ======================================================================= -->
-    <section id="causa" class="py-20 sm:py-24 border-b hairline reveal">
+    <!-- CAUSA Y SIMULADOR -->
+    <section id="causa" class="py-20 sm:py-24 border-b hairline">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl mb-10">
                 <span class="text-xs font-semibold text-amber-500 uppercase tracking-widest">03 · Causa Estructural</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
-                    El molón de Salaverry y el déficit de arena
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base mt-2">
-                    La corriente de Humboldt arrastra sedimentos de sur a norte. Al quedar retenidos en el Puerto de Salaverry, las playas de Las Delicias, Buenos Aires y Huanchaco se quedan sin defensa natural.
-                </p>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">El molón de Salaverry</h2>
             </div>
-
             <div class="grid lg:grid-cols-12 gap-8 items-stretch">
-                <!-- Puerto de Salaverry Photo (foto7.jpg) -->
                 <div class="lg:col-span-5 panel-card rounded-2xl overflow-hidden flex flex-col">
-                    <div class="relative h-64 sm:h-72 overflow-hidden bg-black vignette-somber cursor-pointer group" onclick="openLightboxBySrc('foto7.jpg')">
-                        <img src="foto7.jpg" alt="Puerto de Salaverry reteniendo toneladas de arena al sur de Buenos Aires" decoding="async" onerror="handleImgError(this, 'foto7.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
-                        <span class="absolute top-3 left-3 text-[11px] font-semibold uppercase bg-base/85 text-amber-400 px-2.5 py-1 rounded border hairline">PUERTO DE SALAVERRY · 29 SEP 2026</span>
+                    <div class="relative h-64 sm:h-72 overflow-hidden bg-black vignette-somber cursor-pointer group" onclick="openLightboxBySrc('assets/puerto-salaverry.jpg')">
+                        <img src="assets/puerto-salaverry.jpg" alt="Puerto de Salaverry" class="w-full h-full object-cover photo-somber group-hover:scale-105">
                     </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <div>
-                            <h3 class="font-display font-bold text-xl text-white uppercase">Toda la arena queda atrapada en Salaverry</h3>
-                            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-                                Mientras al sur del molón portuario se acumulan extensas playas de arena, Buenos Aires queda desprotegido y recibe el impacto directo de las olas contra las viviendas.
-                            </p>
-                        </div>
-                        <div class="pt-3 border-t hairline flex items-center justify-between text-xs text-slate-400">
-                            <span>Flujo natural: Sur → Norte</span>
-                            <span class="text-red-400 font-semibold">Bloqueo activo en Salaverry</span>
-                        </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <h3 class="font-display font-bold text-xl text-white uppercase">Arena atrapada en Salaverry</h3>
+                        <p class="text-sm text-slate-400 mt-1.5">Mientras al sur del molón se acumula arena, Buenos Aires queda desprotegido.</p>
                     </div>
                 </div>
-
-                <!-- Animated Canvas Simulator -->
                 <div class="lg:col-span-7 panel-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h3 class="font-display font-bold text-xl text-white uppercase">Simulador de Dinámica Costera</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Alterna entre el bloqueo actual y la solución definitiva del MTC.</p>
-                        </div>
+                        <h3 class="font-display font-bold text-xl text-white uppercase">Simulador de Dinámica Costera</h3>
                         <div class="inline-flex p-1 bg-base rounded-xl border hairline self-start">
-                            <button id="simBtnCurrent" onclick="setSimMode('current')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition cursor-pointer">Bloqueo Actual</button>
-                            <button id="simBtnBypass" onclick="setSimMode('bypass')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">Trasvase (Sand Bypass)</button>
+                            <button id="simBtnCurrent" onclick="setSimMode('current')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition">Bloqueo Actual</button>
+                            <button id="simBtnBypass" onclick="setSimMode('bypass')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Trasvase (Bypass)</button>
                         </div>
                     </div>
-
                     <div id="simCanvasWrap" class="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-base border hairline">
                         <canvas id="coastCanvas" class="block w-full h-full"></canvas>
                     </div>
-
-                    <div id="simCaption" class="p-4 rounded-xl bg-red-950/25 border border-red-500/25 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        <strong class="text-red-400">Bloqueo Actual (Molón Salaverry):</strong> La arena queda atrapada al sur. Sin playa que amortigüe el oleaje, las olas golpean directo contra el enrocado debilitado de Buenos Aires.
+                    <div id="simCaption" class="p-4 rounded-xl bg-red-950/25 border border-red-500/25 text-xs sm:text-sm text-slate-300">
+                        <strong class="text-red-400">Bloqueo Actual:</strong> La arena queda atrapada al sur. Las olas golpean directo contra el enrocado de Buenos Aires.
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- =======================================================================
-         6. EL NIÑO & DENGUE HEALTH RISK (#dengue) — foto4.jpg & foto5.jpg
-         ======================================================================= -->
-    <section id="dengue" class="py-20 sm:py-24 border-b hairline reveal">
+    <!-- DENGUE Y FOTOS -->
+    <section id="dengue" class="py-20 sm:py-24 border-b hairline">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-5 space-y-5">
                     <span class="text-xs font-semibold text-amber-500 uppercase tracking-widest">04 · Emergencia Sanitaria</span>
-                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight">
-                        El Niño, agua estancada y brotes de Dengue
-                    </h2>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight">El Niño y brotes de Dengue</h2>
                     <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                        Las filtraciones marinas detrás del enrocado y las lluvias asociadas a El Niño forman lagunas permanentes a metros de las casas, creando focos activos del zancudo <em class="text-amber-400 not-italic font-semibold">Aedes aegypti</em>.
+                        Las filtraciones marinas detrás del enrocado forman lagunas permanentes a metros de las casas, creando focos del zancudo <em>Aedes aegypti</em>.
                     </p>
-
-                    <ul class="space-y-3 text-sm text-slate-300 pt-1">
-                        <li class="flex items-start gap-2.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500 shrink-0 mt-1"></i>
-                            <span><strong>Reporta empozamientos:</strong> Marca cada laguna persistente en el mapa bajo la categoría <em>Dengue</em> para exigir motobombas.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500 shrink-0 mt-1"></i>
-                            <span><strong>Protege tu vivienda:</strong> Tapa herméticamente tanques y baldes, elimina inservibles y coloca mallas en ventanas.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-red-500 shrink-0 mt-1"></i>
-                            <span><strong>Signos de alarma:</strong> Ante fiebre alta, dolor detrás de los ojos o sangrado, acude al centro de salud y no te automediques.</span>
-                        </li>
-                    </ul>
                 </div>
-
                 <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-                    <figure class="panel-card rounded-2xl overflow-hidden group cursor-pointer" onclick="openLightboxBySrc('foto4.jpg')">
+                    <figure class="panel-card rounded-2xl overflow-hidden cursor-pointer" onclick="openLightboxBySrc('assets/rocas-pintadas.jpg')">
                         <div class="relative h-60 overflow-hidden bg-black vignette-somber">
-                            <img src="foto4.jpg" alt="Rocas pintadas y agua estancada, foco de dengue" decoding="async" onerror="handleImgError(this, 'foto4.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
-                            <span class="absolute bottom-2.5 left-2.5 text-[10px] font-semibold bg-base/85 text-amber-400 px-2 py-0.5 rounded border hairline">21 OCT 2026</span>
+                            <img src="assets/rocas-pintadas.jpg" alt="Rocas pintadas" class="w-full h-full object-cover photo-somber">
                         </div>
-                        <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
-                            Rocas pintadas y agua estancada detrás del enrocado: criadero permanente de zancudos.
-                        </figcaption>
+                        <figcaption class="p-4 text-xs text-slate-300">Rocas pintadas y agua estancada detrás del enrocado.</figcaption>
                     </figure>
-
-                    <figure class="panel-card rounded-2xl overflow-hidden group cursor-pointer" onclick="openLightboxBySrc('foto5.jpg')">
+                    <figure class="panel-card rounded-2xl overflow-hidden cursor-pointer" onclick="openLightboxBySrc('assets/enrocado-lineal.jpg')">
                         <div class="relative h-60 overflow-hidden bg-black vignette-somber">
-                            <img src="foto5.jpg" alt="Gran empozamiento detrás del enrocado a metros de las casas" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
-                            <span class="absolute bottom-2.5 left-2.5 text-[10px] font-semibold bg-base/85 text-amber-400 px-2 py-0.5 rounded border hairline">21 OCT 2026</span>
+                            <img src="assets/enrocado-lineal.jpg" alt="Enrocado lineal" class="w-full h-full object-cover photo-somber">
                         </div>
-                        <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
-                            Gran empozamiento detrás del enrocado a escasos metros de las viviendas habitadas.
-                        </figcaption>
+                        <figcaption class="p-4 text-xs text-slate-300">Muro de rocas apiladas separando el mar de las viviendas.</figcaption>
                     </figure>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- =======================================================================
-         7. INSTITUTIONAL ACCOUNTABILITY (#responsables)
-         ======================================================================= -->
-    <section id="responsables" class="py-20 sm:py-24 reveal">
+    <!-- RESPONSABLES -->
+    <section id="responsables" class="py-20 sm:py-24">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-10">
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">05 · Fiscalización Ciudadana</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
-                    ¿A quién le corresponde actuar?
-                </h2>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">05 · Fiscalización</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">¿A quién le corresponde actuar?</h2>
             </div>
-
             <div class="space-y-3">
                 <div class="panel-card rounded-xl overflow-hidden">
-                    <button type="button" onclick="toggleAccordion('acc-mtc')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition cursor-pointer">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <span class="text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-red-600/15 text-red-400 border border-red-500/30">Nacional</span>
-                            <span class="font-semibold text-base text-white">MTC / Autoridad Portuaria Nacional (APN)</span>
-                        </div>
-                        <i data-lucide="chevron-down" id="icon-acc-mtc" class="w-5 h-5 text-slate-400 transition-transform shrink-0"></i>
+                    <button onclick="toggleAccordion('acc-mtc')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02]">
+                        <div class="flex items-center gap-3"><span class="text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-red-600/15 text-red-400 border border-red-500/30">Nacional</span><span class="font-semibold text-base text-white">MTC / APN</span></div>
+                        <i data-lucide="chevron-down" id="icon-acc-mtc" class="w-5 h-5 text-slate-400"></i>
                     </button>
-                    <div id="acc-mtc" class="hidden px-5 pb-5 pt-2 text-sm text-slate-400 border-t hairline leading-relaxed space-y-2">
-                        <p>Responsable del proyecto definitivo <strong class="text-slate-200">"Mejoramiento del Borde Costero de Las Delicias, Buenos Aires y Huanchaco" (+S/ 300 millones)</strong>, que contempla el trasvase de arena (sand bypass) desde Salaverry y la construcción de espigones.</p>
-                        <p class="text-xs font-semibold text-red-400">Exigencia vecinal: Destrabe inmediato, licitación transparente y cronograma público vinculante.</p>
+                    <div id="acc-mtc" class="hidden px-5 pb-5 pt-2 text-sm text-slate-400 border-t hairline">
+                        Responsable del proyecto definitivo (+S/ 300 millones) que contempla el trasvase de arena.
                     </div>
                 </div>
-
                 <div class="panel-card rounded-xl overflow-hidden">
-                    <button type="button" onclick="toggleAccordion('acc-gore')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition cursor-pointer">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <span class="text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Regional</span>
-                            <span class="font-semibold text-base text-white">Gobierno Regional de La Libertad / COER</span>
-                        </div>
-                        <i data-lucide="chevron-down" id="icon-acc-gore" class="w-5 h-5 text-slate-400 transition-transform shrink-0"></i>
+                    <button onclick="toggleAccordion('acc-gore')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02]">
+                        <div class="flex items-center gap-3"><span class="text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Regional</span><span class="font-semibold text-base text-white">Gobierno Regional / COER</span></div>
+                        <i data-lucide="chevron-down" id="icon-acc-gore" class="w-5 h-5 text-slate-400"></i>
                     </button>
-                    <div id="acc-gore" class="hidden px-5 pb-5 pt-2 text-sm text-slate-400 border-t hairline leading-relaxed space-y-2">
-                        <p>Encargado del mantenimiento técnico del <strong class="text-slate-200">enrocado de emergencia</strong>, reposición de roca pesada en brechas abiertas, declaratorias de emergencia y despliegue de maquinaria ante oleajes anómalos.</p>
-                        <p class="text-xs font-semibold text-amber-400">Exigencia vecinal: Refuerzo urgente en los tramos socavados de Buenos Aires Sur, Centro y Norte.</p>
-                    </div>
-                </div>
-
-                <div class="panel-card rounded-xl overflow-hidden">
-                    <button type="button" onclick="toggleAccordion('acc-muni')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition cursor-pointer">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <span class="text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">Local</span>
-                            <span class="font-semibold text-base text-white">Municipalidad Distrital de Víctor Larco Herrera</span>
-                        </div>
-                        <i data-lucide="chevron-down" id="icon-acc-muni" class="w-5 h-5 text-slate-400 transition-transform shrink-0"></i>
-                    </button>
-                    <div id="acc-muni" class="hidden px-5 pb-5 pt-2 text-sm text-slate-400 border-t hairline leading-relaxed space-y-2">
-                        <p>Primera respuesta municipal: <strong class="text-slate-200">bombeo de aguas estancadas</strong>, fumigación coordinada contra el dengue, limpieza de desmonte, señalización de peligro y patrullaje de Serenazgo.</p>
-                        <p class="text-xs font-semibold text-sky-400">Exigencia vecinal: Drenaje permanente detrás del enrocado y rutas claras de evacuación.</p>
+                    <div id="acc-gore" class="hidden px-5 pb-5 pt-2 text-sm text-slate-400 border-t hairline">
+                        Encargado del mantenimiento técnico del enrocado de emergencia y despliegue de maquinaria.
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="border-t hairline py-10 bg-base">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div><strong class="text-slate-300">SOS BUENOS AIRES</strong> · Iniciativa Ciudadana Independiente · Víctor Larco Herrera, Trujillo.</div>
-            <div class="flex items-center gap-4">
-                <button onclick="openEmergencyDrawer()" class="text-slate-400 hover:text-white transition cursor-pointer">Emergencias 24/7</button>
-                <a href="#" class="text-slate-400 hover:text-white transition">Subir ↑</a>
-            </div>
+            <div><strong class="text-slate-300">SOS BUENOS AIRES</strong> · Iniciativa Ciudadana · Víctor Larco Herrera.</div>
+            <a href="#" class="text-slate-400 hover:text-white transition">Subir ↑</a>
         </div>
     </footer>
 
-    <!-- =======================================================================
-         8. FLOATING "EMERGENCIAS 24/7" BUTTON & SLIDE-OVER DRAWER
-         ======================================================================= -->
-    <button onclick="openEmergencyDrawer()" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 bg-surface hover:bg-elevated text-white border border-red-500/50 px-4 py-3 rounded-full shadow-2xl shadow-black/80 transition cursor-pointer">
-        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-        <span class="font-semibold text-xs sm:text-sm">Emergencias 24/7</span>
-    </button>
-
-    <div id="emergencyDrawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="closeEmergencyDrawer()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-        <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-surface border-l hairline shadow-2xl flex flex-col">
-            <div class="px-6 py-5 border-b hairline flex items-center justify-between">
-                <div>
-                    <div class="text-[10px] font-semibold text-red-400 uppercase tracking-widest">Atención Inmediata</div>
-                    <h3 class="font-display font-bold text-xl text-white uppercase">Emergencias 24/7</h3>
-                </div>
-                <button onclick="closeEmergencyDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition cursor-pointer" aria-label="Cerrar">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-6 overflow-y-auto flex-1">
-                <div class="space-y-2">
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Teléfonos Directos</div>
-                    <a href="tel:115" class="flex items-center justify-between p-3.5 rounded-xl bg-base hover:bg-red-950/30 border hairline transition">
-                        <span class="text-sm font-medium text-white">Defensa Civil (INDECI)</span>
-                        <span class="font-display font-bold text-base text-red-400">115</span>
-                    </a>
-                    <a href="tel:+51991450999" class="flex items-center justify-between p-3.5 rounded-xl bg-base hover:bg-amber-950/30 border hairline transition">
-                        <span class="text-sm font-medium text-white">COER La Libertad</span>
-                        <span class="font-display font-bold text-base text-amber-400">991 450 999</span>
-                    </a>
-                    <a href="tel:+51949418268" class="flex items-center justify-between p-3.5 rounded-xl bg-base hover:bg-sky-950/30 border hairline transition">
-                        <span class="text-sm font-medium text-white">Serenazgo Víctor Larco</span>
-                        <span class="font-display font-bold text-base text-sky-400">949 418 268</span>
-                    </a>
-                    <div class="grid grid-cols-2 gap-2">
-                        <a href="tel:116" class="flex items-center justify-between p-3.5 rounded-xl bg-base hover:bg-white/5 border hairline transition">
-                            <span class="text-xs font-medium text-slate-300">Bomberos</span>
-                            <span class="font-display font-bold text-base text-white">116</span>
-                        </a>
-                        <a href="tel:105" class="flex items-center justify-between p-3.5 rounded-xl bg-base hover:bg-white/5 border hairline transition">
-                            <span class="text-xs font-medium text-slate-300">Policía</span>
-                            <span class="font-display font-bold text-base text-white">105</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Copyable WhatsApp Mobilization Messages -->
-                <div class="space-y-3 pt-4 border-t hairline">
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Mensajes de Movilización</div>
-
-                    <div class="p-4 rounded-xl bg-base border hairline space-y-3">
-                        <div class="text-xs font-semibold text-white">Para grupos vecinales</div>
-                        <p id="msgVecinos" class="text-xs text-slate-400 leading-relaxed">
-                            🚨 ALERTA BUENOS AIRES (Víctor Larco): El mar sigue debilitando el enrocado y el agua estancada amenaza con brotes de dengue. Reporta tu sector en el formulario oficial y revisa el mapa de puntos críticos aquí:
-                        </p>
-                        <div class="flex gap-2">
-                            <button onclick="copyMessage('msgVecinos')" class="flex-1 text-xs font-semibold text-slate-200 bg-elevated hover:bg-white/10 py-2 rounded-lg border hairline transition cursor-pointer">Copiar</button>
-                            <button onclick="whatsappMessage('msgVecinos')" class="flex-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 py-2 rounded-lg border border-emerald-500/25 transition cursor-pointer">WhatsApp</button>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-base border hairline space-y-3">
-                        <div class="text-xs font-semibold text-white">Para prensa y autoridades</div>
-                        <p id="msgPrensa" class="text-xs text-slate-400 leading-relaxed">
-                            📢 URGENTE · Balneario de Buenos Aires, Trujillo: Vecinos documentamos con fotos fechadas el colapso del enrocado, focos de dengue y la demora en la obra definitiva del MTC (+S/ 300M). Ver evidencia y mapa crítico:
-                        </p>
-                        <div class="flex gap-2">
-                            <button onclick="copyMessage('msgPrensa')" class="flex-1 text-xs font-semibold text-slate-200 bg-elevated hover:bg-white/10 py-2 rounded-lg border hairline transition cursor-pointer">Copiar</button>
-                            <button onclick="whatsappMessage('msgPrensa')" class="flex-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 py-2 rounded-lg border border-emerald-500/25 transition cursor-pointer">WhatsApp</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    </div>
-
-    <!-- =======================================================================
-         CLEAN FULL-SCREEN LIGHTBOX MODAL (SEAMLESS SOMBER LOOK, ZERO SLIDERS)
-         ======================================================================= -->
-    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-base/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6" role="dialog" aria-modal="true">
-        <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <span id="lbCounter" class="text-xs font-mono text-slate-400">1 / 6</span>
-                <span id="lbDate" class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/25"></span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="closeLightbox()" class="p-2 rounded-lg bg-elevated hover:bg-red-600 text-slate-300 hover:text-white transition cursor-pointer" aria-label="Cerrar visor">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
+    <!-- MODAL LIGHTBOX -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-base/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6">
+        <div class="max-w-6xl w-full mx-auto flex items-center justify-between">
+            <span id="lbCounter" class="text-xs font-mono text-slate-400">1 / 6</span>
+            <button onclick="closeLightbox()" class="p-2 rounded-lg bg-elevated hover:bg-red-600 text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
-
         <div class="relative max-w-5xl w-full mx-auto my-4 flex-1 flex items-center justify-center min-h-0">
-            <button onclick="stepLightbox(-1)" class="hidden sm:flex absolute -left-14 z-20 p-3 rounded-full bg-elevated hover:bg-white/15 text-white border hairline transition cursor-pointer" aria-label="Anterior">
-                <i data-lucide="chevron-left" class="w-5 h-5"></i>
-            </button>
-
-            <div class="relative max-h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-xl border hairline bg-black vignette-somber select-none">
-                <img id="lbImg" src="" alt="Evidencia en campo" class="max-h-[65vh] w-auto max-w-full object-contain block photo-somber">
+            <button onclick="stepLightbox(-1)" class="absolute left-0 sm:-left-14 z-20 p-3 rounded-full bg-elevated/80 hover:bg-white/15 text-white"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <div class="relative max-h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-xl border hairline bg-black">
+                <img id="lbImg" src="" alt="Evidencia" class="max-h-[65vh] w-auto max-w-full object-contain block photo-somber">
             </div>
-
-            <button onclick="stepLightbox(1)" class="hidden sm:flex absolute -right-14 z-20 p-3 rounded-full bg-elevated hover:bg-white/15 text-white border hairline transition cursor-pointer" aria-label="Siguiente">
-                <i data-lucide="chevron-right" class="w-5 h-5"></i>
-            </button>
+            <button onclick="stepLightbox(1)" class="absolute right-0 sm:-right-14 z-20 p-3 rounded-full bg-elevated/80 hover:bg-white/15 text-white"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
         </div>
-
-        <div class="max-w-5xl w-full mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="space-y-1">
-                <div id="lbLocation" class="text-xs font-semibold text-red-400 uppercase tracking-wider"></div>
-                <h3 id="lbTitle" class="font-display font-bold text-xl text-white uppercase"></h3>
-                <p id="lbDesc" class="text-xs sm:text-sm text-slate-400 max-w-2xl"></p>
-            </div>
-            <div class="flex sm:hidden items-center gap-2">
-                <button onclick="stepLightbox(-1)" class="flex-1 py-2 rounded-lg bg-elevated border hairline text-xs font-semibold text-white">← Anterior</button>
-                <button onclick="stepLightbox(1)" class="flex-1 py-2 rounded-lg bg-elevated border hairline text-xs font-semibold text-white">Siguiente →</button>
-            </div>
+        <div class="max-w-5xl w-full mx-auto space-y-1">
+            <h3 id="lbTitle" class="font-display font-bold text-xl text-white uppercase"></h3>
+            <p id="lbDesc" class="text-xs sm:text-sm text-slate-400"></p>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-elevated text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border hairline shadow-2xl"></div>
-
-    <!-- =======================================================================
-         APPLICATION JAVASCRIPT
-         ======================================================================= -->
+    <!-- SCRIPTS -->
     <script>
-        const GOOGLE_SHEET_CSV_URL = "";
+        // Configura aquí el enlace CSV de tu Google Sheets
+        const GOOGLE_SHEET_CSV_URL = ""; // <-- Pega aquí el enlace CSV publicado de tu Excel
 
-        // ---------------------------------------------------------------------
-        // 1. EVIDENCE GALLERY DATA — 6 PHOTOS (2x3 BALANCED GRID)
-        // ---------------------------------------------------------------------
+        // 1. Galería de imágenes
         const EVIDENCE_PHOTOS = [
-            {
-                src: 'foto1.jpg',
-                date: '21 OCT 2026',
-                location: 'Enrocado de Buenos Aires',
-                title: 'Oleaje golpeando directo sobre el enrocado',
-                desc: 'Sin franja de arena que disipe la fuerza del mar, las olas impactan de lleno contra las rocas y filtran agua hacia el malecón.',
-                span: 'lg:col-span-4 h-64'
-            },
-            {
-                src: 'foto5.jpg',
-                date: '21 OCT 2026',
-                location: 'Frente a Viviendas',
-                title: 'Gran laguna estancada a metros de las casas',
-                desc: 'El agua filtrada queda empozada detrás del enrocado, amenazando las viviendas y creando un foco activo de dengue.',
-                span: 'lg:col-span-4 h-64'
-            },
-            {
-                src: 'foto6.jpg',
-                date: 'BORDE URBANO',
-                location: 'Litoral Víctor Larco',
-                title: 'Muro de rocas apiladas sin playa natural',
-                desc: 'Solo una barrera de piedras sueltas separa el mar de las viviendas, sin malecón ni sistema de drenaje.',
-                span: 'lg:col-span-4 h-64'
-            },
-            {
-                src: 'foto3.jpg',
-                date: '21 OCT 2026',
-                location: 'Sector La Sirena',
-                title: 'Monumento de La Sirena cercado por rocas',
-                desc: 'El símbolo del balneario permanece rodeado de piedras de emergencia, escombros y cintas de peligro.',
-                span: 'lg:col-span-4 h-64'
-            },
-            {
-                src: 'foto4.jpg',
-                date: '21 OCT 2026',
-                location: 'Rocas Pintadas',
-                title: 'Rocas pintadas y charco estancado',
-                desc: 'Empozamiento permanente al pie de las rocas donde se reproducen zancudos transmisores del dengue.',
-                span: 'lg:col-span-4 h-64'
-            },
-            {
-                src: 'foto7.jpg',
-                date: '29 SEP 2026',
-                location: 'Puerto de Salaverry',
-                title: 'Arena retenida en el molón de Salaverry',
-                desc: 'Vista del Puerto de Salaverry donde se acumula la arena que debería alimentar de forma natural a Buenos Aires.',
-                span: 'lg:col-span-4 h-64'
-            }
+            { src: 'assets/oleaje-rocas.jpg', title: 'Oleaje golpeando el enrocado', desc: 'Sin arena que disipe la fuerza, las olas impactan de lleno contra las rocas.', span: 'lg:col-span-4 h-64' },
+            { src: 'assets/agua-estancada.jpg', title: 'Laguna estancada', desc: 'Agua filtrada empozada detrás del enrocado, foco activo de dengue.', span: 'lg:col-span-4 h-64' },
+            { src: 'assets/enrocado-lineal.jpg', title: 'Muro de rocas', desc: 'Solo una barrera de piedras sueltas separa el mar de las viviendas.', span: 'lg:col-span-4 h-64' },
+            { src: 'assets/sirena-rocas.jpg', title: 'Monumento de La Sirena', desc: 'El símbolo del balneario rodeado de piedras de emergencia y escombros.', span: 'lg:col-span-4 h-64' },
+            { src: 'assets/rocas-pintadas.jpg', title: 'Rocas pintadas', desc: 'Empozamiento permanente al pie de las rocas donde se reproducen zancudos.', span: 'lg:col-span-4 h-64' },
+            { src: 'assets/puerto-salaverry.jpg', title: 'Puerto de Salaverry', desc: 'Vista del puerto donde se acumula la arena que debería alimentar Buenos Aires.', span: 'lg:col-span-4 h-64' }
         ];
 
         let currentLightboxIdx = 0;
-
         function renderBentoGallery() {
-            const grid = document.getElementById('bentoGalleryGrid');
-            grid.innerHTML = EVIDENCE_PHOTOS.map((p, idx) => `
-                <article onclick="openLightbox(${idx})" class="${p.span} relative rounded-2xl overflow-hidden bg-black border hairline vignette-somber group cursor-pointer">
-                    <img src="${p.src}" alt="${p.title}" decoding="async" onerror="handleImgError(this, '${p.src}')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
+            document.getElementById('bentoGalleryGrid').innerHTML = EVIDENCE_PHOTOS.map((p, idx) => `
+                <article onclick="openLightbox(${idx})" class="${p.span} relative rounded-2xl overflow-hidden bg-black border hairline group cursor-pointer">
+                    <img src="${p.src}" alt="${p.title}" class="w-full h-full object-cover photo-somber group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-base/30 to-transparent pointer-events-none"></div>
-                    <span class="absolute top-3 left-3 text-[10px] font-semibold uppercase bg-base/85 text-slate-200 px-2 py-0.5 rounded border hairline">${p.date}</span>
                     <div class="absolute bottom-0 inset-x-0 p-4">
-                        <div class="text-[10px] font-semibold text-red-400 uppercase tracking-wider">${p.location}</div>
                         <h3 class="font-display font-bold text-lg text-white uppercase leading-snug mt-0.5">${p.title}</h3>
                         <p class="text-xs text-slate-300 mt-1 line-clamp-2 hidden sm:block">${p.desc}</p>
                     </div>
                 </article>
             `).join('');
         }
-
-        // Lightbox Controls
-        function openLightbox(idx) {
-            currentLightboxIdx = (idx + EVIDENCE_PHOTOS.length) % EVIDENCE_PHOTOS.length;
-            updateLightboxContent();
-            document.getElementById('lightboxModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-        function openLightboxBySrc(src) {
-            const idx = EVIDENCE_PHOTOS.findIndex(p => p.src === src);
-            openLightbox(idx >= 0 ? idx : 0);
-        }
-        function closeLightbox() {
-            document.getElementById('lightboxModal').classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-        function stepLightbox(delta) {
-            currentLightboxIdx = (currentLightboxIdx + delta + EVIDENCE_PHOTOS.length) % EVIDENCE_PHOTOS.length;
-            updateLightboxContent();
-        }
-        function updateLightboxContent() {
+        function openLightbox(idx) { currentLightboxIdx = idx; updateLightbox(); document.getElementById('lightboxModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        function openLightboxBySrc(src) { const idx = EVIDENCE_PHOTOS.findIndex(p => p.src === src); openLightbox(idx >= 0 ? idx : 0); }
+        function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); document.body.style.overflow = ''; }
+        function stepLightbox(delta) { currentLightboxIdx = (currentLightboxIdx + delta + EVIDENCE_PHOTOS.length) % EVIDENCE_PHOTOS.length; updateLightbox(); }
+        function updateLightbox() {
             const p = EVIDENCE_PHOTOS[currentLightboxIdx];
-            const img = document.getElementById('lbImg');
-            delete img.dataset.fallbackApplied;
-            img.classList.add('photo-somber');
-            img.onerror = () => handleImgError(img, p.src);
-            img.src = p.src;
-
+            document.getElementById('lbImg').src = p.src;
             document.getElementById('lbCounter').textContent = `${currentLightboxIdx + 1} / ${EVIDENCE_PHOTOS.length}`;
-            document.getElementById('lbDate').textContent = p.date;
-            document.getElementById('lbLocation').textContent = p.location;
             document.getElementById('lbTitle').textContent = p.title;
             document.getElementById('lbDesc').textContent = p.desc;
         }
-        document.addEventListener('keydown', (e) => {
-            if (document.getElementById('lightboxModal').classList.contains('hidden')) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowRight') stepLightbox(1);
-            if (e.key === 'ArrowLeft') stepLightbox(-1);
-        });
 
-        // ---------------------------------------------------------------------
-        // 2. INTERACTIVE LEAFLET MAP (ZERO API KEY REQUIRED + EMPTY USER LIST)
-        // ---------------------------------------------------------------------
-        const STORAGE_KEY = 'sos_buenos_aires_user_pins_v2';
-        const BASE_MAP_POINTS = [
-            {
-                id: 'base-salaverry',
-                title: 'Puerto de Salaverry (Molón Retenedor)',
-                lat: -8.2215,
-                lng: -78.9785,
-                category: 'causa',
-                severity: 'Causa Raíz',
-                desc: 'Bloqueo de sedimentos sur-norte que impide la alimentación natural de arena a Buenos Aires.'
-            }
-        ];
-
-        const CATEGORY_META = {
-            enrocado: { label: 'Enrocado', color: '#dc2626' },
-            inundacion: { label: 'Inundación', color: '#38bdf8' },
-            dengue: { label: 'Dengue', color: '#f59e0b' },
-            causa: { label: 'Causa Raíz', color: '#a855f7' }
-        };
-
-        let map = null;
-        let tileLayers = {};
-        let currentTileLayer = null;
-        let markersLayer = null;
-        let activeMapFilter = 'all';
+        // 2. Mapa Leaflet
+        let map = null, markersLayer = null;
+        const BASE_MAP_POINTS = [{ id: 'base-salaverry', title: 'Puerto de Salaverry (Molón)', lat: -8.2215, lng: -78.9785, category: 'causa', desc: 'Bloqueo de sedimentos sur-norte.' }];
+        const CATEGORY_META = { enrocado: { label: 'Enrocado', color: '#dc2626' }, inundacion: { label: 'Inundación', color: '#38bdf8' }, dengue: { label: 'Dengue', color: '#f59e0b' }, causa: { label: 'Causa Raíz', color: '#a855f7' } };
         let userSubmittedPins = [];
 
-        function loadUserPins() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch {
-                return [];
-            }
-        }
-
         function createPulsingIcon(color) {
-            return L.divIcon({
-                className: 'custom-pulse-icon',
-                html: `<div class="pulse-marker"><span class="ring" style="background:${color}"></span><span class="dot" style="background:${color}"></span></div>`,
-                iconSize: [16, 16],
-                iconAnchor: [8, 8],
-                popupAnchor: [0, -10]
-            });
+            return L.divIcon({ className: 'custom-pulse-icon', html: `<div class="pulse-marker"><span class="ring" style="background:${color}"></span><span class="dot" style="background:${color}"></span></div>`, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -10] });
         }
 
         function initLeafletMap() {
-            if (!window.L) return;
-            map = L.map('leafletMap', { zoomControl: true }).setView([-8.1430, -79.0575], 14);
-
-            tileLayers = {
-                osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors',
-                    maxZoom: 19
-                }),
-                sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles &copy; Esri',
-                    maxZoom: 19
-                }),
-                dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles &copy; Esri',
-                    maxZoom: 16
-                })
-            };
-
-            currentTileLayer = tileLayers.osm.addTo(map);
+            map = L.map('leafletMap').setView([-8.1430, -79.0575], 14);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
             markersLayer = L.layerGroup().addTo(map);
+            
+            const dangerCoastline = [[-8.1565, -79.0472], [-8.1515, -79.0508], [-8.1442, -79.0570], [-8.1338, -79.0642], [-8.1210, -79.0725]];
+            L.polyline(dangerCoastline, { color: '#ef4444', weight: 3, dashArray: '8, 8', opacity: 0.95 }).bindPopup('<strong>Franja Costera en Emergencia</strong>').addTo(map);
 
-            const dangerCoastline = [
-                [-8.1565, -79.0472],
-                [-8.1515, -79.0508],
-                [-8.1442, -79.0570],
-                [-8.1338, -79.0642],
-                [-8.1210, -79.0725]
-            ];
-            L.polyline(dangerCoastline, { color: '#dc2626', weight: 8, opacity: 0.25 }).addTo(map);
-            L.polyline(dangerCoastline, { color: '#ef4444', weight: 3, dashArray: '8, 8', opacity: 0.95 })
-                .bindPopup('<strong>Franja Costera en Emergencia (+2 km)</strong><br/>Toca cualquier punto del mapa para reportar una alerta.')
-                .addTo(map);
-
-            map.on('click', (e) => {
-                const lat = e.latlng.lat.toFixed(5);
-                const lng = e.latlng.lng.toFixed(5);
-                document.getElementById('pinLat').value = lat;
-                document.getElementById('pinLng').value = lng;
-                document.getElementById('coordBadge').textContent = `${lat}, ${lng}`;
-                document.getElementById('coordStatusText').textContent = 'Ubicación elegida en el mapa:';
-                showToast(`Coordenadas listas: ${lat}, ${lng}`);
-            });
-
-            userSubmittedPins = loadUserPins();
-            renderMapMarkers();
-            renderRecentAlertsList();
-            setTimeout(() => map && map.invalidateSize(), 200);
-
+            // Leer Google Sheets con PapaParse
             if (GOOGLE_SHEET_CSV_URL) {
-                loadGoogleSheetCSV(GOOGLE_SHEET_CSV_URL);
+                Papa.parse(GOOGLE_SHEET_CSV_URL, {
+                    download: true, header: true, skipEmptyLines: true,
+                    complete: function(results) {
+                        results.data.forEach((row, idx) => {
+                            const lat = parseFloat(row.Latitud); const lng = parseFloat(row.Longitud);
+                            if (!isNaN(lat) && !isNaN(lng)) {
+                                userSubmittedPins.push({ id: 'csv-' + idx, lat, lng, title: row['Título'] || 'Reporte', category: (row.Tipo || 'enrocado').toLowerCase(), desc: row['Descripción'] || '' });
+                            }
+                        });
+                        renderMapMarkers();
+                    }
+                });
             }
-        }
-
-        function switchMapLayer(key) {
-            if (!map || !tileLayers[key]) return;
-            if (currentTileLayer) map.removeLayer(currentTileLayer);
-            currentTileLayer = tileLayers[key].addTo(map);
-        }
-
-        function centerOnBuenosAires() {
-            if (map) map.flyTo([-8.1430, -79.0575], 14, { duration: 0.8 });
+            renderMapMarkers();
+            setTimeout(() => map.invalidateSize(), 200);
         }
 
         function renderMapMarkers() {
-            if (!markersLayer) return;
             markersLayer.clearLayers();
-            const combined = [...userSubmittedPins, ...BASE_MAP_POINTS];
-            const filtered = activeMapFilter === 'all'
-                ? combined
-                : combined.filter(p => p.category === activeMapFilter);
-
-            filtered.forEach(pt => {
+            [...userSubmittedPins, ...BASE_MAP_POINTS].forEach(pt => {
                 const meta = CATEGORY_META[pt.category] || CATEGORY_META.enrocado;
-                const marker = L.marker([pt.lat, pt.lng], { icon: createPulsingIcon(meta.color) });
-                marker.bindPopup(`
-                    <div style="min-width:190px">
-                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${meta.color};margin-bottom:2px;">${meta.label} · ${pt.severity || 'Reporte'}</div>
-                        <div style="font-weight:700;font-size:13px;color:#fff;margin-bottom:4px;">${escapeHTML(pt.title)}</div>
-                        <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">${escapeHTML(pt.desc)}</div>
-                    </div>
-                `);
-                marker.addTo(markersLayer);
+                L.marker([pt.lat, pt.lng], { icon: createPulsingIcon(meta.color) })
+                 .bindPopup(`<b>${pt.title}</b><br><span style="font-size:11px;color:#cbd5e1">${pt.desc}</span>`)
+                 .addTo(markersLayer);
             });
         }
+        function centerOnBuenosAires() { if (map) map.flyTo([-8.1430, -79.0575], 14, { duration: 0.8 }); }
 
-        function renderRecentAlertsList() {
-            const container = document.getElementById('recentAlertsList');
-            const badge = document.getElementById('alertCountBadge');
-            badge.textContent = userSubmittedPins.length;
-
-            if (userSubmittedPins.length === 0) {
-                container.innerHTML = `
-                    <div class="p-4 rounded-xl bg-base border hairline text-center space-y-1">
-                        <div class="text-xs font-medium text-slate-300">Lista vacía, lista para llenar</div>
-                        <p class="text-[11px] text-slate-500">Toca un punto en el mapa, describe el problema arriba y pulsa "Agregar Pin al Mapa".</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = userSubmittedPins.map(pt => {
-                const meta = CATEGORY_META[pt.category] || CATEGORY_META.enrocado;
-                return `
-                    <div class="p-3 rounded-xl bg-base border hairline flex items-start justify-between gap-3">
-                        <div class="space-y-1 cursor-pointer" onclick="focusMapPoint(${pt.lat}, ${pt.lng})">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span>
-                                <span class="text-xs font-semibold text-white">${escapeHTML(pt.title)}</span>
-                            </div>
-                            <p class="text-xs text-slate-400 line-clamp-2">${escapeHTML(pt.desc)}</p>
-                        </div>
-                        <button onclick="shareSinglePin('${escapeHTML(pt.title)}', '${escapeHTML(pt.desc)}', ${pt.lat}, ${pt.lng})" class="shrink-0 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 cursor-pointer">
-                            WhatsApp
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function focusMapPoint(lat, lng) {
-            if (map) map.flyTo([lat, lng], 16, { duration: 0.7 });
-        }
-
-        document.getElementById('mapFilterPills').addEventListener('click', (e) => {
-            const btn = e.target.closest('.map-pill');
-            if (!btn) return;
-            activeMapFilter = btn.dataset.filter;
-            document.querySelectorAll('.map-pill').forEach(b => {
-                if (b.dataset.filter === activeMapFilter) {
-                    b.className = 'map-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-base cursor-pointer transition';
-                } else {
-                    b.className = 'map-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-base text-slate-400 hover:text-white border hairline cursor-pointer transition';
-                }
-            });
-            renderMapMarkers();
-        });
-
-        document.getElementById('quickPinForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const sector = document.getElementById('pinSector').value;
-            const category = document.getElementById('pinCategory').value;
-            const desc = document.getElementById('pinDesc').value.trim();
-            const lat = parseFloat(document.getElementById('pinLat').value) || -8.1430;
-            const lng = parseFloat(document.getElementById('pinLng').value) || -79.0575;
-            if (!desc) return;
-
-            const newPin = {
-                id: 'u-' + Date.now(),
-                title: sector,
-                lat,
-                lng,
-                category,
-                severity: 'Reporte Vecinal',
-                desc
-            };
-
-            userSubmittedPins.unshift(newPin);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(userSubmittedPins));
-            } catch {}
-
-            renderMapMarkers();
-            renderRecentAlertsList();
-            focusMapPoint(lat, lng);
-            document.getElementById('pinDesc').value = '';
-            showToast('Punto crítico agregado al mapa.');
-        });
-
-        async function loadGoogleSheetCSV(url) {
-            try {
-                const res = await fetch(url);
-                const text = await res.text();
-                const rows = text.split('
-').slice(1);
-                rows.forEach((row, idx) => {
-                    const cols = row.split(',');
-                    const lat = parseFloat(cols[0]);
-                    const lng = parseFloat(cols[1]);
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                        userSubmittedPins.unshift({
-                            id: 'csv-' + idx,
-                            lat,
-                            lng,
-                            title: (cols[2] || 'Reporte Google Forms').replace(/"/g, ''),
-                            category: (cols[3] || 'enrocado').trim().toLowerCase().replace(/"/g, ''),
-                            severity: 'Oficial',
-                            desc: (cols[4] || 'Denuncia ciudadana registrada.').replace(/"/g, '')
-                        });
-                    }
-                });
-                renderMapMarkers();
-                renderRecentAlertsList();
-            } catch (err) {
-                console.warn('No se pudo cargar GOOGLE_SHEET_CSV_URL:', err);
-            }
-        }
-
-        // ---------------------------------------------------------------------
-        // 3. COMMAND TABS, GPS, DRAWER, ACCORDIONS & WHATSAPP
-        // ---------------------------------------------------------------------
-        function switchCommandTab(tab) {
-            const btnForm = document.getElementById('tabBtnForm');
-            const btnMapPin = document.getElementById('tabBtnMapPin');
-            const panelForm = document.getElementById('tabPanelForm');
-            const panelMapPin = document.getElementById('tabPanelMapPin');
-
-            if (tab === 'form') {
-                btnForm.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition cursor-pointer flex items-center justify-center gap-2';
-                btnMapPin.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-2';
-                panelForm.classList.remove('hidden');
-                panelMapPin.classList.add('hidden');
-            } else {
-                btnMapPin.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition cursor-pointer flex items-center justify-center gap-2';
-                btnForm.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-2';
-                panelMapPin.classList.remove('hidden');
-                panelForm.classList.add('hidden');
-            }
-            if (map) setTimeout(() => map.invalidateSize(), 150);
-        }
-
-        function captureGPS() {
-            if (!navigator.geolocation) {
-                showToast('Tu navegador no soporta GPS.');
-                return;
-            }
-            const lbl = document.getElementById('gpsBtnLabel');
-            lbl.textContent = 'Ubicando...';
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const lat = pos.coords.latitude.toFixed(5);
-                    const lng = pos.coords.longitude.toFixed(5);
-                    document.getElementById('pinLat').value = lat;
-                    document.getElementById('pinLng').value = lng;
-                    document.getElementById('coordBadge').textContent = `${lat}, ${lng}`;
-                    document.getElementById('coordStatusText').textContent = 'Ubicación GPS capturada:';
-                    lbl.textContent = 'GPS Listo';
-                    focusMapPoint(parseFloat(lat), parseFloat(lng));
-                },
-                () => {
-                    lbl.textContent = 'Usar mi GPS';
-                    showToast('No se pudo obtener el GPS. Toca un punto en el mapa.');
-                },
-                { timeout: 8000 }
-            );
-        }
-
-        function toggleAccordion(id) {
-            const el = document.getElementById(id);
-            const icon = document.getElementById(`icon-${id}`);
-            const isHidden = el.classList.contains('hidden');
-            el.classList.toggle('hidden');
-            if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-
-        function openEmergencyDrawer() {
-            document.getElementById('emergencyDrawer').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeEmergencyDrawer() {
-            document.getElementById('emergencyDrawer').classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-
-        function shareGeneralWhatsApp() {
-            const text = `🚨 *SOS BUENOS AIRES · Emergencia Costera (Víctor Larco, Trujillo)*
-El mar ya está en nuestras calles (7–12 m/año de erosión). Revisa la evidencia real, el mapa de puntos críticos y reporta tu sector aquí:
-👉 ${window.location.href}`;
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        }
-        function shareSinglePin(title, desc, lat, lng) {
-            const text = `🚨 *PUNTO CRÍTICO · SOS BUENOS AIRES*
-• *Sector:* ${title}
-• *Detalle:* ${desc}
-• *Ubicación:* https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        }
-        function copyMessage(elId) {
-            const text = document.getElementById(elId).textContent.trim() + ' ' + window.location.href;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Mensaje copiado al portapapeles.');
-            } catch {
-                showToast('No se pudo copiar el mensaje.');
-            }
-            document.body.removeChild(ta);
-        }
-        function whatsappMessage(elId) {
-            const text = document.getElementById(elId).textContent.trim() + ' ' + window.location.href;
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        }
-
-        function escapeHTML(str) {
-            const d = document.createElement('div');
-            d.textContent = str || '';
-            return d.innerHTML;
-        }
-
-        let toastTimer = null;
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
-        }
-
-        // ---------------------------------------------------------------------
-        // 4. HTML5 CANVAS COASTAL SIMULATOR (SALAVERRY -> BUENOS AIRES)
-        // ---------------------------------------------------------------------
-        let simMode = 'current';
-        let simTime = 0;
-        let beachRecovery = 0;
-        const sandParticles = Array.from({ length: 40 }, () => ({
-            x: Math.random(),
-            y: 0.45 + Math.random() * 0.2,
-            speed: 0.0018 + Math.random() * 0.002,
-            r: 1.5 + Math.random() * 1.6
-        }));
-
+        // 3. Simulador Canvas
+        let simMode = 'current', simTime = 0, beachRecovery = 0;
+        const sandParticles = Array.from({ length: 40 }, () => ({ x: Math.random(), y: 0.45 + Math.random() * 0.2, speed: 0.0018 + Math.random() * 0.002, r: 1.5 + Math.random() * 1.6 }));
         function setSimMode(mode) {
             simMode = mode;
-            const bC = document.getElementById('simBtnCurrent');
-            const bB = document.getElementById('simBtnBypass');
-            const cap = document.getElementById('simCaption');
-            if (mode === 'current') {
-                bC.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition cursor-pointer';
-                bB.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
-                cap.className = 'p-4 rounded-xl bg-red-950/25 border border-red-500/25 text-xs sm:text-sm text-slate-300 leading-relaxed';
-                cap.innerHTML = '<strong class="text-red-400">Bloqueo Actual (Molón Salaverry):</strong> La arena queda atrapada al sur. Sin playa que amortigüe el oleaje, las olas golpean directo contra el enrocado debilitado de Buenos Aires.';
-            } else {
-                bB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer';
-                bC.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
-                cap.className = 'p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/25 text-xs sm:text-sm text-slate-300 leading-relaxed';
-                cap.innerHTML = '<strong class="text-emerald-400">Solución Definitiva (Trasvase / Sand Bypass):</strong> El bombeo continuo devuelve la arena retenida en Salaverry hacia el norte, regenerando la playa que protege a Buenos Aires y Huanchaco.';
-            }
+            document.getElementById('simBtnCurrent').className = mode === 'current' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400';
+            document.getElementById('simBtnBypass').className = mode === 'bypass' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400';
+            document.getElementById('simCaption').innerHTML = mode === 'current' 
+                ? '<strong class="text-red-400">Bloqueo Actual:</strong> La arena queda atrapada al sur. Las olas golpean directo contra el enrocado.'
+                : '<strong class="text-emerald-400">Solución (Bypass):</strong> El bombeo devuelve la arena, regenerando la playa.';
         }
-
-        function resizeSimCanvas() {
-            const wrap = document.getElementById('simCanvasWrap');
-            const canvas = document.getElementById('coastCanvas');
-            if (!wrap || !canvas) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.max(1, wrap.clientWidth * dpr);
-            canvas.height = Math.max(1, wrap.clientHeight * dpr);
-        }
-
         function animateCoastCanvas() {
-            const canvas = document.getElementById('coastCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width;
-            const h = canvas.height;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-            simTime += 0.03;
-            beachRecovery += ((simMode === 'bypass' ? 1 : 0) - beachRecovery) * 0.04;
+            const canvas = document.getElementById('coastCanvas'); if (!canvas) return;
+            const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
+            simTime += 0.03; beachRecovery += ((simMode === 'bypass' ? 1 : 0) - beachRecovery) * 0.04;
             ctx.clearRect(0, 0, w, h);
-
-            const seaGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-            seaGrad.addColorStop(0, '#071829');
-            seaGrad.addColorStop(1, '#0c3554');
-            ctx.fillStyle = seaGrad;
-            ctx.fillRect(0, 0, w, h);
-
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.14)';
-            ctx.lineWidth = 1.2 * dpr;
-            for (let row = 0; row < 5; row++) {
-                ctx.beginPath();
-                const baseY = h * (0.14 + row * 0.11);
-                for (let x = 0; x <= w; x += 14 * dpr) {
-                    const y = baseY + Math.sin(x * 0.015 + simTime + row) * 3.5 * dpr;
-                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            const landY = h * 0.72;
-            ctx.fillStyle = '#0f141c';
-            ctx.fillRect(0, landY, w, h - landY);
-            ctx.fillStyle = '#1e293b';
-            for (let i = 0; i < 7; i++) {
-                ctx.fillRect(w * (0.32 + i * 0.085), landY + h * 0.08, w * 0.065, h * 0.09);
-            }
-
-            const molonX = w * 0.24;
-            ctx.fillStyle = '#d97706';
-            ctx.beginPath();
-            ctx.moveTo(0, landY);
-            ctx.lineTo(0, h * 0.56);
-            ctx.quadraticCurveTo(molonX * 0.55, h * 0.54, molonX, h * 0.42);
-            ctx.lineTo(molonX, landY);
-            ctx.closePath();
-            ctx.fill();
-
-            if (beachRecovery > 0.02) {
-                const bt = h * 0.13 * beachRecovery;
-                ctx.fillStyle = `rgba(245, 158, 11, ${0.85 * beachRecovery})`;
-                ctx.beginPath();
-                ctx.moveTo(molonX, landY);
-                ctx.lineTo(molonX, landY - bt * 0.85);
-                ctx.quadraticCurveTo(w * 0.58, landY - bt * 1.1, w, landY - bt * 0.75);
-                ctx.lineTo(w, landY);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            if (beachRecovery < 0.85) {
-                ctx.strokeStyle = `rgba(220, 38, 38, ${0.9 * (1 - beachRecovery)})`;
-                ctx.lineWidth = 3 * dpr;
-                ctx.setLineDash([6 * dpr, 5 * dpr]);
-                ctx.beginPath();
-                ctx.moveTo(molonX + 10 * dpr, landY);
-                ctx.lineTo(w * 0.88, landY);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(molonX - 4 * dpr, h * 0.32, 8 * dpr, landY - h * 0.32);
-
-            if (simMode === 'bypass') {
-                ctx.strokeStyle = '#10b981';
-                ctx.lineWidth = 2.5 * dpr;
-                ctx.setLineDash([5 * dpr, 4 * dpr]);
-                ctx.beginPath();
-                ctx.moveTo(molonX * 0.7, h * 0.52);
-                ctx.bezierCurveTo(molonX * 0.9, h * 0.22, molonX * 1.5, h * 0.22, w * 0.42, landY - h * 0.08);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-
-            ctx.fillStyle = '#fbbf24';
-            sandParticles.forEach(p => {
-                p.x += p.speed;
-                if (simMode === 'current' && p.x > 0.23) p.x = 0.01;
-                if (simMode === 'bypass' && p.x > 0.98) p.x = 0.01;
-                const px = p.x * w;
-                const py = (simMode === 'bypass' && p.x > 0.24)
-                    ? (landY - h * 0.06 + Math.sin(p.x * 18 + simTime) * 4 * dpr)
-                    : (h * p.y + Math.sin(p.x * 20 + simTime) * 3 * dpr);
-                ctx.beginPath();
-                ctx.arc(px, py, p.r * dpr, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            ctx.font = `600 ${10 * dpr}px Inter, sans-serif`;
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillText('CORRIENTE HUMBOLDT →', 14 * dpr, 22 * dpr);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText('MOLÓN SALAVERRY', molonX - 44 * dpr, h * 0.28);
-            ctx.fillStyle = '#fbbf24';
-            ctx.fillText('BUENOS AIRES (VÍCTOR LARCO)', w * 0.43, h * 0.93);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillText('HUANCHACO', w * 0.84, h * 0.93);
-
+            const seaGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72); seaGrad.addColorStop(0, '#071829'); seaGrad.addColorStop(1, '#0c3554');
+            ctx.fillStyle = seaGrad; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.14)'; ctx.lineWidth = 1.2;
+            for (let row = 0; row < 5; row++) { ctx.beginPath(); const baseY = h * (0.14 + row * 0.11); for (let x = 0; x <= w; x += 14) { const y = baseY + Math.sin(x * 0.015 + simTime + row) * 3.5; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
+            const landY = h * 0.72; ctx.fillStyle = '#0f141c'; ctx.fillRect(0, landY, w, h - landY);
+            ctx.fillStyle = '#1e293b'; for (let i = 0; i < 7; i++) ctx.fillRect(w * (0.32 + i * 0.085), landY + h * 0.08, w * 0.065, h * 0.09);
+            const molonX = w * 0.24; ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.moveTo(0, landY); ctx.lineTo(0, h * 0.56); ctx.quadraticCurveTo(molonX * 0.55, h * 0.54, molonX, h * 0.42); ctx.lineTo(molonX, landY); ctx.closePath(); ctx.fill();
+            if (beachRecovery > 0.02) { const bt = h * 0.13 * beachRecovery; ctx.fillStyle = `rgba(245, 158, 11, ${0.85 * beachRecovery})`; ctx.beginPath(); ctx.moveTo(molonX, landY); ctx.lineTo(molonX, landY - bt * 0.85); ctx.quadraticCurveTo(w * 0.58, landY - bt * 1.1, w, landY - bt * 0.75); ctx.lineTo(w, landY); ctx.closePath(); ctx.fill(); }
+            ctx.fillStyle = '#64748b'; ctx.fillRect(molonX - 4, h * 0.32, 8, landY - h * 0.32);
+            ctx.fillStyle = '#fbbf24'; sandParticles.forEach(p => { p.x += p.speed; if (simMode === 'current' && p.x > 0.23) p.x = 0.01; if (simMode === 'bypass' && p.x > 0.98) p.x = 0.01; const px = p.x * w; const py = (simMode === 'bypass' && p.x > 0.24) ? (landY - h * 0.06 + Math.sin(p.x * 18 + simTime) * 4) : (h * p.y + Math.sin(p.x * 20 + simTime) * 3); ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill(); });
             requestAnimationFrame(animateCoastCanvas);
         }
 
-        // ---------------------------------------------------------------------
-        // 5. SCROLL PROGRESS, MOBILE MENU & IMMEDIATE SAFE INIT
-        // ---------------------------------------------------------------------
-        window.addEventListener('scroll', () => {
-            const doc = document.documentElement;
-            const total = doc.scrollHeight - doc.clientHeight;
-            const pct = total > 0 ? (doc.scrollTop / total) * 100 : 0;
-            document.getElementById('readingProgress').style.width = `${Math.min(100, Math.max(0, pct))}%`;
-        }, { passive: true });
+        // Utilidades
+        function toggleAccordion(id) { const el = document.getElementById(id); el.classList.toggle('hidden'); document.getElementById(`icon-${id}`).style.transform = el.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)'; }
+        window.addEventListener('scroll', () => { const doc = document.documentElement; const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100; document.getElementById('readingProgress').style.width = `${pct}%`; }, { passive: true });
+        document.getElementById('mobileNavBtn').addEventListener('click', () => document.getElementById('mobileNavMenu').classList.toggle('hidden'));
 
-        document.getElementById('mobileNavBtn').addEventListener('click', () => {
-            document.getElementById('mobileNavMenu').classList.toggle('hidden');
-        });
-        document.querySelectorAll('#mobileNavMenu a').forEach(a => {
-            a.addEventListener('click', () => document.getElementById('mobileNavMenu').classList.add('hidden'));
-        });
-
-        window.addEventListener('resize', () => {
-            resizeSimCanvas();
-            if (map) map.invalidateSize();
-        });
-
-        let appBooted = false;
-        function bootApp() {
-            if (appBooted) return;
-            appBooted = true;
-            renderBentoGallery();
-            initLeafletMap();
-            resizeSimCanvas();
-            animateCoastCanvas();
-            if (window.lucide) {
-                try { lucide.createIcons(); } catch {}
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootApp);
-        } else {
-            bootApp();
-        }
-        window.addEventListener('load', () => {
-            if (!appBooted) bootApp();
-            if (map) setTimeout(() => map.invalidateSize(), 250);
+        // Arranque
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBentoGallery(); initLeafletMap(); 
+            const c = document.getElementById('coastCanvas'); c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
+            animateCoastCanvas(); lucide.createIcons();
         });
     </script>
 </body>
