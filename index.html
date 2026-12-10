@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Leaflet.js 1.9.4 (Privacy-Safe Interactive Map) -->
+    <!-- Leaflet.js 1.9.4 (Mapa Interactivo Sin API Key) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
@@ -59,7 +59,7 @@
         /* Editorial Hairlines & Glassmorphism */
         .hairline { border-color: rgba(241, 245, 249, 0.08); }
         .glass-nav {
-            background: rgba(9, 12, 16, 0.85);
+            background: rgba(9, 12, 16, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
@@ -68,20 +68,14 @@
             border: 1px solid rgba(241, 245, 249, 0.08);
         }
 
-        /* Dramatic Grayscale / Somber Alert Filter vs Raw Original */
-        .filter-alerta {
+        /* Somber, High-Contrast Coastal Atmosphere (GPU-accelerated & seamless) */
+        .photo-somber {
             filter: grayscale(0.68) contrast(1.34) brightness(0.80);
-            transition: filter 0.35s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
         }
-        .filter-original {
-            filter: grayscale(0) contrast(1) brightness(1);
-            transition: filter 0.35s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .vignette-alerta {
+        .vignette-somber {
             box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), inset 0 0 22px rgba(153, 27, 27, 0.28);
-        }
-        .vignette-original {
-            box-shadow: none;
         }
 
         /* Scroll Reveal */
@@ -93,24 +87,6 @@
         .reveal.is-visible {
             opacity: 1;
             transform: translateY(0);
-        }
-
-        /* Lightbox Before/After Slider */
-        .compare-range {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
-            cursor: ew-resize;
-        }
-        .compare-range::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 34px;
-            height: 34px;
-            border-radius: 9999px;
-            background: #090c10;
-            border: 2px solid #dc2626;
-            box-shadow: 0 0 16px rgba(0, 0, 0, 0.85);
         }
 
         /* Leaflet Dark Mode Customizations & Pulsing Markers */
@@ -170,13 +146,12 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
                     <rect width="800" height="540" fill="#0f141c"/>
                     <rect x="24" y="24" width="752" height="492" rx="14" fill="none" stroke="#dc2626" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
-                    <text x="400" y="262" text-anchor="middle" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="22" font-weight="700">Guarda ${filename} junto a index.html</text>
-                    <text x="400" y="296" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="14">Nombre exacto en minúsculas para visualizar la evidencia</text>
+                    <text x="400" y="262" text-anchor="middle" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="22" font-weight="700">Sube ${filename} al repositorio</text>
+                    <text x="400" y="296" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="14">Nombre exacto en minúsculas junto a index.html</text>
                 </svg>
             `.trim();
             img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-            img.classList.remove('filter-alerta');
-            img.classList.add('filter-original');
+            img.classList.remove('photo-somber');
         }
     </script>
 </head>
@@ -228,23 +203,23 @@
         <!-- Mobile Menu -->
         <div id="mobileNavMenu" class="hidden md:hidden bg-surface border-t hairline px-4 py-3 space-y-1">
             <a href="#centro-vivo" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Centro Vivo &amp; Mapa</a>
-            <a href="#evidencia" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Evidencia Fotográfica (5)</a>
-            <a href="#causa" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Causa: Molón de Salaverry</a>
+            <a href="#evidencia" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Evidencia Fotográfica (6)</a>
+            <a href="#causa" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Causa: Puerto de Salaverry</a>
             <a href="#dengue" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">El Niño y Dengue</a>
             <a href="#responsables" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5">Responsables</a>
         </div>
     </header>
 
     <!-- =======================================================================
-         2. HERO SECTION (foto1.jpg backdrop + dramatic evidence highlight)
+         2. HERO SECTION (foto1.jpg backdrop + somber evidence highlight)
          ======================================================================= -->
     <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-20 overflow-hidden border-b hairline">
-        <!-- Real Ocean Swell Backdrop in Dramatic Gray -->
+        <!-- Ocean Swell Backdrop -->
         <div class="absolute inset-0 -z-20">
-            <img src="foto1.jpg" alt="Oleaje intenso golpeando el enrocado en Buenos Aires" decoding="async" onerror="handleImgError(this, 'foto1.jpg')" class="w-full h-full object-cover filter-alerta opacity-35 scale-[1.02]">
+            <img src="foto1.jpg" alt="Oleaje intenso golpeando el enrocado en Buenos Aires" fetchpriority="high" decoding="async" onerror="handleImgError(this, 'foto1.jpg')" class="w-full h-full object-cover photo-somber opacity-35 scale-[1.02]">
         </div>
-        <div class="absolute inset-0 bg-gradient-to-b from-base/90 via-base/80 to-base -z-10"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-base via-base/75 to-transparent -z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-base/90 via-base/75 to-base -z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-base via-base/70 to-transparent -z-10"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-12 gap-12 items-center">
@@ -275,14 +250,14 @@
                     </div>
                 </div>
 
-                <!-- Right: Dramatic Gray Evidence Showcase (foto5.jpg) -->
+                <!-- Right: Evidence Showcase (foto5.jpg) -->
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
                     <div class="w-full max-w-md panel-card rounded-2xl p-3 shadow-2xl shadow-black/80">
-                        <div class="relative rounded-xl overflow-hidden bg-black border hairline vignette-alerta cursor-pointer group" onclick="openLightboxBySrc('foto5.jpg')">
-                            <img src="foto5.jpg" alt="Agua estancada detrás del enrocado frente a viviendas de Buenos Aires" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-72 sm:h-80 object-cover filter-alerta group-hover:scale-105">
-                            <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-transparent to-black/30 pointer-events-none"></div>
+                        <div class="relative rounded-xl overflow-hidden bg-black border hairline vignette-somber cursor-pointer group" onclick="openLightboxBySrc('foto5.jpg')">
+                            <img src="foto5.jpg" alt="Agua estancada detrás del enrocado frente a viviendas de Buenos Aires" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-72 sm:h-80 object-cover photo-somber group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-transparent to-black/25 pointer-events-none"></div>
                             <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider bg-red-600/90 text-white px-2.5 py-1 rounded">
-                                Evidencia Crítica · Oct 2026
+                                Registro en Campo · 21 Oct 2026
                             </span>
                             <div class="absolute bottom-3 inset-x-3 pointer-events-none">
                                 <div class="font-display font-bold text-base text-white uppercase leading-tight">
@@ -292,7 +267,7 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-3 px-1">
-                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Registro Vecinal Real</span>
+                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Evidencia Vecinal</span>
                             <div class="flex items-center gap-2">
                                 <button onclick="openLightboxBySrc('foto5.jpg')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-elevated hover:bg-white/10 px-3 py-1.5 rounded-lg border hairline transition cursor-pointer">
                                     <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -386,7 +361,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 2: Quick Live Map Pin -->
+                    <!-- TAB 2: Quick Live Map Pin (Starts empty, ready to fill) -->
                     <div id="tabPanelMapPin" class="hidden space-y-5">
                         <form id="quickPinForm" class="panel-card rounded-2xl p-5 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -398,7 +373,7 @@
                             </div>
 
                             <div class="p-3 rounded-xl bg-base border hairline text-xs text-slate-300 flex items-center justify-between gap-2">
-                                <span id="coordStatusText">Haz clic en cualquier punto del mapa para elegir la ubicación exacta.</span>
+                                <span id="coordStatusText">Toca cualquier punto del mapa para elegir la ubicación exacta:</span>
                                 <span id="coordBadge" class="font-mono text-[11px] text-red-400 shrink-0">-8.1430, -79.0575</span>
                             </div>
                             <input type="hidden" id="pinLat" value="-8.1430">
@@ -437,9 +412,10 @@
                             </div>
                         </form>
 
+                        <!-- Empty-by-default list ready for neighbors to fill -->
                         <div class="panel-card rounded-2xl p-5">
                             <div class="flex items-center justify-between pb-3 border-b hairline">
-                                <h4 class="font-semibold text-white text-sm">Alertas recientes en el mapa</h4>
+                                <h4 class="font-semibold text-white text-sm">Tus alertas marcadas en el mapa</h4>
                                 <span id="alertCountBadge" class="text-xs font-mono bg-elevated text-slate-300 px-2 py-0.5 rounded">0</span>
                             </div>
                             <div id="recentAlertsList" class="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
@@ -447,20 +423,20 @@
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN (6 cols): Interactive Leaflet Map -->
+                <!-- RIGHT COLUMN (6 cols): Interactive Leaflet Map (100% Free, Zero API Keys) -->
                 <div class="lg:col-span-6 space-y-4">
                     <div class="panel-card rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
                         <div class="p-4 border-b hairline bg-elevated/60 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                                    <h3 class="font-semibold text-white text-sm">Mapa Crítico · Buenos Aires (Leaflet)</h3>
+                                    <h3 class="font-semibold text-white text-sm">Mapa Crítico · Buenos Aires</h3>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <select id="mapTileSelect" onchange="switchMapLayer(this.value)" class="bg-base border hairline text-slate-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none">
-                                        <option value="dark">Oscuro (Carto)</option>
                                         <option value="osm">Mapa Calles (OSM)</option>
                                         <option value="sat">Satélite (ESRI)</option>
+                                        <option value="dark">Oscuro (ESRI)</option>
                                     </select>
                                     <button onclick="centerOnBuenosAires()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-200 bg-base hover:bg-white/10 px-2.5 py-1.5 rounded-lg border hairline transition cursor-pointer">
                                         <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-red-400"></i>
@@ -504,32 +480,18 @@
     </section>
 
     <!-- =======================================================================
-         4. ASYMMETRIC BENTO GALLERY (#evidencia) — 5 REAL PHOTOS
+         4. EVIDENCE GALLERY (#evidencia) — 6 BALANCED PHOTOS (2x3 DESKTOP GRID)
          ======================================================================= -->
     <section id="evidencia" class="py-20 sm:py-24 border-b hairline reveal">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-                <div class="max-w-2xl">
-                    <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">02 · Archivo Fotográfico Real</span>
-                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
-                        Evidencia documentada en el borde costero
-                    </h2>
-                    <p class="text-slate-400 text-sm sm:text-base mt-2">
-                        Vista dramatizada en escala de grises por defecto. Toca cualquier fotografía para compararla con la toma original a color.
-                    </p>
-                </div>
-
-                <!-- Global Filter Switch -->
-                <div class="inline-flex p-1 bg-surface rounded-xl border hairline self-start lg:self-end">
-                    <button id="globalBtnAlerta" onclick="setGlobalPhotoMode('alerta')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white transition cursor-pointer flex items-center gap-1.5">
-                        <i data-lucide="contrast" class="w-3.5 h-3.5"></i>
-                        Modo Dramático (Gris)
-                    </button>
-                    <button id="globalBtnOriginal" onclick="setGlobalPhotoMode('original')" class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                        Foto Cruda Original
-                    </button>
-                </div>
+            <div class="max-w-2xl mb-10">
+                <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">02 · Archivo Fotográfico</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">
+                    Evidencia documentada en el borde costero
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2">
+                    Registros en campo que muestran el impacto del oleaje, la cercanía a las viviendas en Buenos Aires y la acumulación de arena en Salaverry.
+                </p>
             </div>
 
             <div id="bentoGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4"></div>
@@ -537,7 +499,7 @@
     </section>
 
     <!-- =======================================================================
-         5. ROOT CAUSE (#causa): foto6.jpg + HTML5 CANVAS COASTAL SIMULATOR
+         5. ROOT CAUSE (#causa): foto7.jpg (PUERTO SALAVERRY) + SIMULATOR
          ======================================================================= -->
     <section id="causa" class="py-20 sm:py-24 border-b hairline reveal">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -552,17 +514,17 @@
             </div>
 
             <div class="grid lg:grid-cols-12 gap-8 items-stretch">
-                <!-- Real Coastal Wall Photo (foto6.jpg) -->
+                <!-- Puerto de Salaverry Photo (foto7.jpg) -->
                 <div class="lg:col-span-5 panel-card rounded-2xl overflow-hidden flex flex-col">
-                    <div class="relative h-64 sm:h-72 overflow-hidden bg-black vignette-alerta cursor-pointer group" onclick="openLightboxBySrc('foto6.jpg')">
-                        <img src="foto6.jpg" alt="Muro de rocas apiladas sin playa frente a viviendas de Buenos Aires" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto6.jpg')" class="w-full h-full object-cover filter-alerta group-hover:scale-105">
-                        <span class="absolute top-3 left-3 text-[11px] font-semibold uppercase bg-base/85 text-amber-400 px-2.5 py-1 rounded border hairline">SIN PLAYA NATURAL · VLH</span>
+                    <div class="relative h-64 sm:h-72 overflow-hidden bg-black vignette-somber cursor-pointer group" onclick="openLightboxBySrc('foto7.jpg')">
+                        <img src="foto7.jpg" alt="Puerto de Salaverry reteniendo toneladas de arena al sur de Buenos Aires" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto7.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
+                        <span class="absolute top-3 left-3 text-[11px] font-semibold uppercase bg-base/85 text-amber-400 px-2.5 py-1 rounded border hairline">PUERTO DE SALAVERRY · 29 SEP 2026</span>
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                         <div>
-                            <h3 class="font-display font-bold text-xl text-white uppercase">Sin arena, solo rocas frente a las casas</h3>
+                            <h3 class="font-display font-bold text-xl text-white uppercase">Toda la arena queda atrapada en Salaverry</h3>
                             <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-                                Al quedar la arena atrapada al sur del molón portuario, Buenos Aires perdió toda su franja de playa y depende de un muro de rocas apiladas a pocos metros de las viviendas.
+                                Mientras al sur del molón portuario se acumulan extensas playas de arena, Buenos Aires queda desprotegido y recibe el impacto directo de las olas contra las viviendas.
                             </p>
                         </div>
                         <div class="pt-3 border-t hairline flex items-center justify-between text-xs text-slate-400">
@@ -630,8 +592,8 @@
 
                 <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
                     <figure class="panel-card rounded-2xl overflow-hidden group cursor-pointer" onclick="openLightboxBySrc('foto4.jpg')">
-                        <div class="relative h-60 overflow-hidden bg-black vignette-alerta">
-                            <img src="foto4.jpg" alt="Rocas pintadas y agua estancada, foco de dengue" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto4.jpg')" class="w-full h-full object-cover filter-alerta group-hover:scale-105">
+                        <div class="relative h-60 overflow-hidden bg-black vignette-somber">
+                            <img src="foto4.jpg" alt="Rocas pintadas y agua estancada, foco de dengue" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto4.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
                             <span class="absolute bottom-2.5 left-2.5 text-[10px] font-semibold bg-base/85 text-amber-400 px-2 py-0.5 rounded border hairline">21 OCT 2026</span>
                         </div>
                         <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
@@ -640,8 +602,8 @@
                     </figure>
 
                     <figure class="panel-card rounded-2xl overflow-hidden group cursor-pointer" onclick="openLightboxBySrc('foto5.jpg')">
-                        <div class="relative h-60 overflow-hidden bg-black vignette-alerta">
-                            <img src="foto5.jpg" alt="Gran empozamiento detrás del enrocado a metros de las casas" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-full object-cover filter-alerta group-hover:scale-105">
+                        <div class="relative h-60 overflow-hidden bg-black vignette-somber">
+                            <img src="foto5.jpg" alt="Gran empozamiento detrás del enrocado a metros de las casas" loading="lazy" decoding="async" onerror="handleImgError(this, 'foto5.jpg')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
                             <span class="absolute bottom-2.5 left-2.5 text-[10px] font-semibold bg-base/85 text-amber-400 px-2 py-0.5 rounded border hairline">21 OCT 2026</span>
                         </div>
                         <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
@@ -801,19 +763,15 @@
     </div>
 
     <!-- =======================================================================
-         LIGHTBOX MODAL WITH BEFORE/AFTER COMPARISON SLIDER
+         CLEAN FULL-SCREEN LIGHTBOX MODAL (SEAMLESS SOMBER LOOK, ZERO SLIDERS)
          ======================================================================= -->
     <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-base/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6" role="dialog" aria-modal="true">
         <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span id="lbCounter" class="text-xs font-mono text-slate-400">1 / 5</span>
+                <span id="lbCounter" class="text-xs font-mono text-slate-400">1 / 6</span>
                 <span id="lbDate" class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/25"></span>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="toggleLightboxCompare()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-elevated hover:bg-white/10 text-white px-3 py-1.5 rounded-lg border hairline transition cursor-pointer">
-                    <i data-lucide="columns-2" class="w-3.5 h-3.5 text-red-400"></i>
-                    <span id="lbCompareLabel">Comparador Activo</span>
-                </button>
                 <button onclick="closeLightbox()" class="p-2 rounded-lg bg-elevated hover:bg-red-600 text-slate-300 hover:text-white transition cursor-pointer" aria-label="Cerrar visor">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -825,15 +783,8 @@
                 <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
 
-            <div class="relative max-h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-xl border hairline bg-black select-none">
-                <img id="lbImgRaw" src="" alt="Foto original" class="max-h-[65vh] w-auto max-w-full object-contain block filter-original">
-                <div id="lbClipLayer" class="absolute inset-0 flex items-center justify-center pointer-events-none" style="clip-path: inset(0 50% 0 0);">
-                    <img id="lbImgAlert" src="" alt="Modo dramático" class="max-h-[65vh] w-auto max-w-full object-contain block filter-alerta">
-                </div>
-                <div id="lbDivider" class="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none shadow-[0_0_12px_rgba(220,38,38,0.9)]" style="left: 50%;"></div>
-                <span id="lbTagLeft" class="absolute top-3 left-3 text-[10px] font-semibold uppercase bg-red-600/90 text-white px-2 py-0.5 rounded pointer-events-none">Modo Dramático</span>
-                <span id="lbTagRight" class="absolute top-3 right-3 text-[10px] font-semibold uppercase bg-base/90 text-slate-200 px-2 py-0.5 rounded border hairline pointer-events-none">Foto Original</span>
-                <input id="lbSlider" type="range" min="0" max="100" value="50" aria-label="Comparar filtro dramático y foto original" class="compare-range absolute inset-0 w-full h-full z-10 opacity-0 hover:opacity-100 focus:opacity-100">
+            <div class="relative max-h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-xl border hairline bg-black vignette-somber select-none">
+                <img id="lbImg" src="" alt="Evidencia en campo" class="max-h-[65vh] w-auto max-w-full object-contain block photo-somber">
             </div>
 
             <button onclick="stepLightbox(1)" class="hidden sm:flex absolute -right-14 z-20 p-3 rounded-full bg-elevated hover:bg-white/15 text-white border hairline transition cursor-pointer" aria-label="Siguiente">
@@ -864,7 +815,7 @@
         const GOOGLE_SHEET_CSV_URL = "";
 
         // ---------------------------------------------------------------------
-        // 1. EVIDENCE GALLERY DATA — ONLY YOUR 5 VERIFIED PHOTOS
+        // 1. EVIDENCE GALLERY DATA — 6 PHOTOS (2x3 BALANCED GRID)
         // ---------------------------------------------------------------------
         const EVIDENCE_PHOTOS = [
             {
@@ -873,7 +824,7 @@
                 location: 'Enrocado de Buenos Aires',
                 title: 'Oleaje golpeando directo sobre el enrocado',
                 desc: 'Sin franja de arena que disipe la fuerza del mar, las olas impactan de lleno contra las rocas y filtran agua hacia el malecón.',
-                span: 'lg:col-span-6 h-72'
+                span: 'lg:col-span-4 h-64'
             },
             {
                 src: 'foto5.jpg',
@@ -881,7 +832,15 @@
                 location: 'Frente a Viviendas',
                 title: 'Gran laguna estancada a metros de las casas',
                 desc: 'El agua filtrada queda empozada detrás del enrocado, amenazando las viviendas y creando un foco activo de dengue.',
-                span: 'lg:col-span-6 h-72'
+                span: 'lg:col-span-4 h-64'
+            },
+            {
+                src: 'foto6.jpg',
+                date: 'BORDE URBANO',
+                location: 'Litoral Víctor Larco',
+                title: 'Muro de rocas apiladas sin playa natural',
+                desc: 'Solo una barrera de piedras sueltas separa el mar de las viviendas, sin malecón ni sistema de drenaje.',
+                span: 'lg:col-span-4 h-64'
             },
             {
                 src: 'foto3.jpg',
@@ -900,27 +859,22 @@
                 span: 'lg:col-span-4 h-64'
             },
             {
-                src: 'foto6.jpg',
-                date: 'CAMPO · 2026',
-                location: 'Borde Urbano VLH',
-                title: 'Muro de rocas apiladas sin playa natural',
-                desc: 'Familias expuestas detrás de una barrera provisional de piedras sin malecón ni sistema de drenaje.',
+                src: 'foto7.jpg',
+                date: '29 SEP 2026',
+                location: 'Puerto de Salaverry',
+                title: 'Arena retenida en el molón de Salaverry',
+                desc: 'Vista del Puerto de Salaverry donde se acumula la arena que debería alimentar de forma natural a Buenos Aires.',
                 span: 'lg:col-span-4 h-64'
             }
         ];
 
-        let globalPhotoMode = 'alerta';
         let currentLightboxIdx = 0;
-        let lightboxCompareActive = true;
 
         function renderBentoGallery() {
             const grid = document.getElementById('bentoGalleryGrid');
-            const filterCls = globalPhotoMode === 'alerta' ? 'filter-alerta' : 'filter-original';
-            const vigCls = globalPhotoMode === 'alerta' ? 'vignette-alerta' : 'vignette-original';
-
             grid.innerHTML = EVIDENCE_PHOTOS.map((p, idx) => `
-                <article onclick="openLightbox(${idx})" class="${p.span} relative rounded-2xl overflow-hidden bg-black border hairline group cursor-pointer ${vigCls}">
-                    <img src="${p.src}" alt="${p.title}" loading="lazy" decoding="async" onerror="handleImgError(this, '${p.src}')" class="w-full h-full object-cover ${filterCls} group-hover:scale-105">
+                <article onclick="openLightbox(${idx})" class="${p.span} relative rounded-2xl overflow-hidden bg-black border hairline vignette-somber group cursor-pointer">
+                    <img src="${p.src}" alt="${p.title}" loading="lazy" decoding="async" onerror="handleImgError(this, '${p.src}')" class="w-full h-full object-cover photo-somber group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-base/30 to-transparent pointer-events-none"></div>
                     <span class="absolute top-3 left-3 text-[10px] font-semibold uppercase bg-base/85 text-slate-200 px-2 py-0.5 rounded border hairline">${p.date}</span>
                     <div class="absolute bottom-0 inset-x-0 p-4">
@@ -930,20 +884,6 @@
                     </div>
                 </article>
             `).join('');
-        }
-
-        function setGlobalPhotoMode(mode) {
-            globalPhotoMode = mode;
-            const bA = document.getElementById('globalBtnAlerta');
-            const bO = document.getElementById('globalBtnOriginal');
-            if (mode === 'alerta') {
-                bA.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white transition cursor-pointer flex items-center gap-1.5';
-                bO.className = 'px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
-            } else {
-                bO.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-base transition cursor-pointer flex items-center gap-1.5';
-                bA.className = 'px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
-            }
-            renderBentoGallery();
         }
 
         // Lightbox Controls
@@ -967,48 +907,18 @@
         }
         function updateLightboxContent() {
             const p = EVIDENCE_PHOTOS[currentLightboxIdx];
-            const rawImg = document.getElementById('lbImgRaw');
-            const alertImg = document.getElementById('lbImgAlert');
-            delete rawImg.dataset.fallbackApplied;
-            delete alertImg.dataset.fallbackApplied;
-            rawImg.onerror = () => handleImgError(rawImg, p.src);
-            alertImg.onerror = () => handleImgError(alertImg, p.src);
-            rawImg.src = p.src;
-            alertImg.src = p.src;
+            const img = document.getElementById('lbImg');
+            delete img.dataset.fallbackApplied;
+            img.classList.add('photo-somber');
+            img.onerror = () => handleImgError(img, p.src);
+            img.src = p.src;
 
             document.getElementById('lbCounter').textContent = `${currentLightboxIdx + 1} / ${EVIDENCE_PHOTOS.length}`;
             document.getElementById('lbDate').textContent = p.date;
             document.getElementById('lbLocation').textContent = p.location;
             document.getElementById('lbTitle').textContent = p.title;
             document.getElementById('lbDesc').textContent = p.desc;
-            setLightboxSlider(lightboxCompareActive ? 50 : (globalPhotoMode === 'alerta' ? 100 : 0));
         }
-        function setLightboxSlider(val) {
-            const pct = Math.min(100, Math.max(0, Number(val)));
-            document.getElementById('lbSlider').value = pct;
-            document.getElementById('lbClipLayer').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-            document.getElementById('lbDivider').style.left = `${pct}%`;
-            document.getElementById('lbDivider').style.display = lightboxCompareActive ? 'block' : 'none';
-            document.getElementById('lbTagLeft').style.opacity = pct > 12 ? '1' : '0';
-            document.getElementById('lbTagRight').style.opacity = pct < 88 ? '1' : '0';
-        }
-        function toggleLightboxCompare() {
-            lightboxCompareActive = !lightboxCompareActive;
-            const label = document.getElementById('lbCompareLabel');
-            const slider = document.getElementById('lbSlider');
-            if (lightboxCompareActive) {
-                label.textContent = 'Comparador Activo';
-                slider.disabled = false;
-                setLightboxSlider(50);
-            } else {
-                label.textContent = 'Solo Foto Original';
-                slider.disabled = true;
-                setLightboxSlider(0);
-            }
-        }
-        document.getElementById('lbSlider').addEventListener('input', (e) => {
-            if (lightboxCompareActive) setLightboxSlider(e.target.value);
-        });
         document.addEventListener('keydown', (e) => {
             if (document.getElementById('lightboxModal').classList.contains('hidden')) return;
             if (e.key === 'Escape') closeLightbox();
@@ -1017,48 +927,12 @@
         });
 
         // ---------------------------------------------------------------------
-        // 2. PRIVACY-SAFE INTERACTIVE LEAFLET MAP
+        // 2. INTERACTIVE LEAFLET MAP (ZERO API KEY REQUIRED + EMPTY USER LIST)
         // ---------------------------------------------------------------------
-        const STORAGE_KEY = 'sos_buenos_aires_map_pins_v1';
-        const DEFAULT_POINTS = [
+        const STORAGE_KEY = 'sos_buenos_aires_user_pins_v2';
+        const BASE_MAP_POINTS = [
             {
-                id: 'p1',
-                title: 'Buenos Aires Sur (Malecón Colón / Calle Santa Rosa)',
-                lat: -8.1515,
-                lng: -79.0508,
-                category: 'enrocado',
-                severity: 'Crítico',
-                desc: 'Tramo de enrocado severamente debilitado con desplazamientos de roca y socavación directa.'
-            },
-            {
-                id: 'p2',
-                title: 'Buenos Aires Centro (Sector La Sirena / Av. Larco)',
-                lat: -8.1442,
-                lng: -79.0570,
-                category: 'dengue',
-                severity: 'Crítico',
-                desc: 'Oleaje directo y agua estancada detrás de las rocas pintadas; foco activo de dengue.'
-            },
-            {
-                id: 'p3',
-                title: 'Buenos Aires Norte (Sector San Pedro / Prol. Vallejo)',
-                lat: -8.1338,
-                lng: -79.0642,
-                category: 'inundacion',
-                severity: 'Alto',
-                desc: 'Filtración marina hacia las viviendas durante mareas altas y oleajes anómalos.'
-            },
-            {
-                id: 'p4',
-                title: 'Enrocado Norte / Límite Huanchaco',
-                lat: -8.1210,
-                lng: -79.0725,
-                category: 'enrocado',
-                severity: 'Alto',
-                desc: 'Erosión progresiva avanzando hacia el norte del borde costero.'
-            },
-            {
-                id: 'p5',
+                id: 'base-salaverry',
                 title: 'Puerto de Salaverry (Molón Retenedor)',
                 lat: -8.2215,
                 lng: -78.9785,
@@ -1080,15 +954,14 @@
         let currentTileLayer = null;
         let markersLayer = null;
         let activeMapFilter = 'all';
-        let allMapPoints = [];
+        let userSubmittedPins = [];
 
-        function loadStoredPins() {
+        function loadUserPins() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                const userPins = raw ? JSON.parse(raw) : [];
-                return [...userPins, ...DEFAULT_POINTS];
+                return raw ? JSON.parse(raw) : [];
             } catch {
-                return [...DEFAULT_POINTS];
+                return [];
             }
         }
 
@@ -1103,24 +976,24 @@
         }
 
         function initLeafletMap() {
-            map = L.map('leafletMap', { zoomControl: true }).setView([-8.1430, -79.0575], 13);
+            map = L.map('leafletMap', { zoomControl: true }).setView([-8.1430, -79.0575], 14);
 
             tileLayers = {
-                dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; OpenStreetMap &copy; CARTO',
-                    maxZoom: 19
-                }),
-                osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap',
+                osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors',
                     maxZoom: 19
                 }),
                 sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     attribution: 'Tiles &copy; Esri',
                     maxZoom: 19
+                }),
+                dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 16
                 })
             };
 
-            currentTileLayer = tileLayers.dark.addTo(map);
+            currentTileLayer = tileLayers.osm.addTo(map);
             markersLayer = L.layerGroup().addTo(map);
 
             const dangerCoastline = [
@@ -1130,9 +1003,9 @@
                 [-8.1338, -79.0642],
                 [-8.1210, -79.0725]
             ];
-            L.polyline(dangerCoastline, { color: '#dc2626', weight: 8, opacity: 0.22 }).addTo(map);
+            L.polyline(dangerCoastline, { color: '#dc2626', weight: 8, opacity: 0.25 }).addTo(map);
             L.polyline(dangerCoastline, { color: '#ef4444', weight: 3, dashArray: '8, 8', opacity: 0.95 })
-                .bindPopup('<strong>Franja de Peligro (+2 km)</strong><br/>Enrocado debilitado de Buenos Aires.')
+                .bindPopup('<strong>Franja Costera en Emergencia (+2 km)</strong><br/>Toca cualquier punto del mapa para reportar una alerta.')
                 .addTo(map);
 
             map.on('click', (e) => {
@@ -1141,11 +1014,11 @@
                 document.getElementById('pinLat').value = lat;
                 document.getElementById('pinLng').value = lng;
                 document.getElementById('coordBadge').textContent = `${lat}, ${lng}`;
-                document.getElementById('coordStatusText').textContent = 'Ubicación seleccionada en el mapa:';
+                document.getElementById('coordStatusText').textContent = 'Ubicación elegida en el mapa:';
                 showToast(`Coordenadas listas: ${lat}, ${lng}`);
             });
 
-            allMapPoints = loadStoredPins();
+            userSubmittedPins = loadUserPins();
             renderMapMarkers();
             renderRecentAlertsList();
 
@@ -1161,22 +1034,23 @@
         }
 
         function centerOnBuenosAires() {
-            if (map) map.flyTo([-8.1430, -79.0575], 13, { duration: 0.8 });
+            if (map) map.flyTo([-8.1430, -79.0575], 14, { duration: 0.8 });
         }
 
         function renderMapMarkers() {
             if (!markersLayer) return;
             markersLayer.clearLayers();
+            const combined = [...userSubmittedPins, ...BASE_MAP_POINTS];
             const filtered = activeMapFilter === 'all'
-                ? allMapPoints
-                : allMapPoints.filter(p => p.category === activeMapFilter);
+                ? combined
+                : combined.filter(p => p.category === activeMapFilter);
 
             filtered.forEach(pt => {
                 const meta = CATEGORY_META[pt.category] || CATEGORY_META.enrocado;
                 const marker = L.marker([pt.lat, pt.lng], { icon: createPulsingIcon(meta.color) });
                 marker.bindPopup(`
                     <div style="min-width:190px">
-                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${meta.color};margin-bottom:2px;">${meta.label} · ${pt.severity || 'Reportado'}</div>
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${meta.color};margin-bottom:2px;">${meta.label} · ${pt.severity || 'Reporte'}</div>
                         <div style="font-weight:700;font-size:13px;color:#fff;margin-bottom:4px;">${escapeHTML(pt.title)}</div>
                         <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">${escapeHTML(pt.desc)}</div>
                     </div>
@@ -1188,9 +1062,19 @@
         function renderRecentAlertsList() {
             const container = document.getElementById('recentAlertsList');
             const badge = document.getElementById('alertCountBadge');
-            badge.textContent = allMapPoints.length;
+            badge.textContent = userSubmittedPins.length;
 
-            container.innerHTML = allMapPoints.slice(0, 8).map(pt => {
+            if (userSubmittedPins.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 rounded-xl bg-base border hairline text-center space-y-1">
+                        <div class="text-xs font-medium text-slate-300">Lista vacía, lista para llenar</div>
+                        <p class="text-[11px] text-slate-500">Toca un punto en el mapa, describe el problema arriba y pulsa "Agregar Pin al Mapa".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = userSubmittedPins.map(pt => {
                 const meta = CATEGORY_META[pt.category] || CATEGORY_META.enrocado;
                 return `
                     <div class="p-3 rounded-xl bg-base border hairline flex items-start justify-between gap-3">
@@ -1210,7 +1094,7 @@
         }
 
         function focusMapPoint(lat, lng) {
-            if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
+            if (map) map.flyTo([lat, lng], 16, { duration: 0.7 });
         }
 
         document.getElementById('mapFilterPills').addEventListener('click', (e) => {
@@ -1246,14 +1130,11 @@
                 desc
             };
 
+            userSubmittedPins.unshift(newPin);
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                const existing = raw ? JSON.parse(raw) : [];
-                existing.unshift(newPin);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(userSubmittedPins));
             } catch {}
 
-            allMapPoints.unshift(newPin);
             renderMapMarkers();
             renderRecentAlertsList();
             focusMapPoint(lat, lng);
@@ -1265,13 +1146,14 @@
             try {
                 const res = await fetch(url);
                 const text = await res.text();
-                const rows = text.split('\n').slice(1);
+                const rows = text.split('
+').slice(1);
                 rows.forEach((row, idx) => {
                     const cols = row.split(',');
                     const lat = parseFloat(cols[0]);
                     const lng = parseFloat(cols[1]);
                     if (!isNaN(lat) && !isNaN(lng)) {
-                        allMapPoints.unshift({
+                        userSubmittedPins.unshift({
                             id: 'csv-' + idx,
                             lat,
                             lng,
@@ -1332,7 +1214,7 @@
                 },
                 () => {
                     lbl.textContent = 'Usar mi GPS';
-                    showToast('No se pudo obtener el GPS. Haz clic en el mapa.');
+                    showToast('No se pudo obtener el GPS. Toca un punto en el mapa.');
                 },
                 { timeout: 8000 }
             );
@@ -1356,11 +1238,16 @@
         }
 
         function shareGeneralWhatsApp() {
-            const text = `🚨 *SOS BUENOS AIRES · Emergencia Costera (Víctor Larco, Trujillo)*\nEl mar ya está en nuestras calles (7–12 m/año de erosión). Revisa la evidencia real, el mapa de puntos críticos y reporta tu sector aquí:\n👉 ${window.location.href}`;
+            const text = `🚨 *SOS BUENOS AIRES · Emergencia Costera (Víctor Larco, Trujillo)*
+El mar ya está en nuestras calles (7–12 m/año de erosión). Revisa la evidencia real, el mapa de puntos críticos y reporta tu sector aquí:
+👉 ${window.location.href}`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
         function shareSinglePin(title, desc, lat, lng) {
-            const text = `🚨 *PUNTO CRÍTICO · SOS BUENOS AIRES*\n• *Sector:* ${title}\n• *Detalle:* ${desc}\n• *Ubicación:* https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+            const text = `🚨 *PUNTO CRÍTICO · SOS BUENOS AIRES*
+• *Sector:* ${title}
+• *Detalle:* ${desc}
+• *Ubicación:* https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
         function copyMessage(elId) {
