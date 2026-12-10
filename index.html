@@ -18,8 +18,11 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-    <!-- PapaParse (Para leer el Excel/CSV sin errores) -->
+    <!-- PapaParse (Para leer el Excel/CSV) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -78,6 +81,13 @@
         .pulse-marker .ring { position: absolute; inset: -6px; border-radius: 9999px; opacity: 0.65; animation: markerPing 1.8s infinite; }
         .pulse-marker .dot { position: relative; width: 16px; height: 16px; border-radius: 9999px; border: 2px solid #ffffff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.85); }
         @keyframes markerPing { 75%, 100% { transform: scale(2.1); opacity: 0; } }
+        
+        /* Animación para nuevos comentarios */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
     </style>
 </head>
 <body class="font-sans antialiased bg-base text-slate-100 selection:bg-red-600 selection:text-white">
@@ -126,7 +136,6 @@
     <!-- HERO -->
     <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-20 overflow-hidden border-b hairline">
         <div class="absolute inset-0 -z-20">
-            <!-- IMAGEN 1: Oleaje (en la raíz) -->
             <img src="oleaje-rocas.jpg" alt="Oleaje golpeando el enrocado" class="w-full h-full object-cover photo-somber opacity-35 scale-[1.02]">
         </div>
         <div class="absolute inset-0 bg-gradient-to-b from-base/90 via-base/75 to-base -z-10"></div>
@@ -152,7 +161,6 @@
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
                     <div class="w-full max-w-md panel-card rounded-2xl p-3 shadow-2xl shadow-black/80">
                         <div class="relative rounded-xl overflow-hidden bg-black border hairline vignette-somber cursor-pointer group" onclick="openLightboxBySrc('agua-estancada.jpg')">
-                            <!-- IMAGEN 2: Agua estancada (en la raíz) -->
                             <img src="agua-estancada.jpg" alt="Agua estancada" class="w-full h-72 sm:h-80 object-cover photo-somber group-hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-base/95 via-transparent to-black/25 pointer-events-none"></div>
                             <span class="absolute top-3 left-3 text-[10px] font-bold uppercase bg-red-600/90 text-white px-2.5 py-1 rounded">Registro en Campo</span>
@@ -179,18 +187,24 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl mb-10">
                 <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">01 · Centro de Comando</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">Denuncia oficial y mapa interactivo</h2>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase tracking-tight mt-2">Denuncia oficial y muro en vivo</h2>
             </div>
 
             <div class="grid lg:grid-cols-12 gap-8 items-start">
-                <!-- Formulario -->
+                <!-- Columna Izquierda: Pestañas -->
                 <div class="lg:col-span-6 space-y-5">
+                    <!-- Botones de Pestaña -->
                     <div class="inline-flex w-full sm:w-auto p-1 bg-surface rounded-xl border hairline">
-                        <button class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white flex items-center justify-center gap-2">
+                        <button id="tabBtnForm" onclick="switchCommandTab('form')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition flex items-center justify-center gap-2">
                             <i data-lucide="file-text" class="w-4 h-4"></i> Formulario Oficial
                         </button>
+                        <button id="tabBtnLiveFeed" onclick="switchCommandTab('livefeed')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition flex items-center justify-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4"></i> Muro en Vivo
+                        </button>
                     </div>
-                    <div class="panel-card rounded-2xl overflow-hidden">
+
+                    <!-- Pestaña 1: Google Form -->
+                    <div id="tabPanelForm" class="panel-card rounded-2xl overflow-hidden">
                         <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3 bg-elevated/60">
                             <div>
                                 <h3 class="font-semibold text-white text-sm sm:text-base">Ficha Oficial de Reporte</h3>
@@ -198,13 +212,38 @@
                             </div>
                         </div>
                         <div class="bg-white">
-                            <!-- FORMULARIO DE GOOGLE -->
                             <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeBzY2YshzzQl24jJtOBqH9quaH85e388znBNmgsCln8xJ5WA/viewform?embedded=true" width="100%" height="580" frameborder="0" marginheight="0" marginwidth="0" loading="lazy">Cargando formulario...</iframe>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña 2: Muro en Vivo (Supabase) -->
+                    <div id="tabPanelLiveFeed" class="hidden space-y-5">
+                        <!-- Formulario de Comentario -->
+                        <form id="liveCommentForm" class="panel-card rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-semibold text-white text-base">Escribe un reporte en vivo</h3>
+                                <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> En Vivo
+                                </span>
+                            </div>
+                            <input type="text" id="commentName" placeholder="Tu nombre (opcional)" class="w-full bg-base border hairline text-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-red-500">
+                            <textarea id="commentMessage" rows="2" required placeholder="Ej: El mar está entrando a la pista por la Av. Colón..." class="w-full bg-base border hairline text-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-red-500 resize-none"></textarea>
+                            <button type="submit" id="submitCommentBtn" class="w-full inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+                                <i data-lucide="send" class="w-4 h-4"></i> Publicar en el Muro
+                            </button>
+                        </form>
+
+                        <!-- Lista de Comentarios en Vivo -->
+                        <div class="panel-card rounded-2xl p-5">
+                            <h3 class="font-semibold text-white text-base mb-3 pb-3 border-b hairline">Reportes de la comunidad</h3>
+                            <div id="liveCommentsList" class="space-y-3 max-h-[350px] overflow-y-auto pr-1">
+                                <div class="text-center text-sm text-slate-400 py-4" id="loadingComments">Cargando reportes...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Mapa Leaflet -->
+                <!-- Columna Derecha: Mapa Leaflet -->
                 <div class="lg:col-span-6 space-y-4">
                     <div class="panel-card rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
                         <div class="p-4 border-b hairline bg-elevated/60 flex flex-wrap items-center justify-between gap-2">
@@ -366,10 +405,16 @@
 
     <!-- SCRIPTS -->
     <script>
-        // Configura aquí el enlace CSV de tu Google Sheets
-        const GOOGLE_SHEET_CSV_URL = ""; // <-- Pega aquí el enlace CSV publicado de tu Excel
+        // ==========================================
+        // CONFIGURACIÓN DE SUPABASE
+        // ==========================================
+        const SUPABASE_URL = 'https://fhjujaxfqodbhhvcenqg.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_blKxdkUmRl2-lJ5JbqiVvA_yrin1Vey';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // 1. Galería de imágenes (en la raíz)
+        // ==========================================
+        // 1. Galería de imágenes
+        // ==========================================
         const EVIDENCE_PHOTOS = [
             { src: 'oleaje-rocas.jpg', title: 'Oleaje golpeando el enrocado', desc: 'Sin arena que disipe la fuerza, las olas impactan de lleno contra las rocas.', span: 'lg:col-span-4 h-64' },
             { src: 'agua-estancada.jpg', title: 'Laguna estancada', desc: 'Agua filtrada empozada detrás del enrocado, foco activo de dengue.', span: 'lg:col-span-4 h-64' },
@@ -404,11 +449,12 @@
             document.getElementById('lbDesc').textContent = p.desc;
         }
 
+        // ==========================================
         // 2. Mapa Leaflet
+        // ==========================================
         let map = null, markersLayer = null;
         const BASE_MAP_POINTS = [{ id: 'base-salaverry', title: 'Puerto de Salaverry (Molón)', lat: -8.2215, lng: -78.9785, category: 'causa', desc: 'Bloqueo de sedimentos sur-norte.' }];
         const CATEGORY_META = { enrocado: { label: 'Enrocado', color: '#dc2626' }, inundacion: { label: 'Inundación', color: '#38bdf8' }, dengue: { label: 'Dengue', color: '#f59e0b' }, causa: { label: 'Causa Raíz', color: '#a855f7' } };
-        let userSubmittedPins = [];
 
         function createPulsingIcon(color) {
             return L.divIcon({ className: 'custom-pulse-icon', html: `<div class="pulse-marker"><span class="ring" style="background:${color}"></span><span class="dot" style="background:${color}"></span></div>`, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -10] });
@@ -422,28 +468,13 @@
             const dangerCoastline = [[-8.1565, -79.0472], [-8.1515, -79.0508], [-8.1442, -79.0570], [-8.1338, -79.0642], [-8.1210, -79.0725]];
             L.polyline(dangerCoastline, { color: '#ef4444', weight: 3, dashArray: '8, 8', opacity: 0.95 }).bindPopup('<strong>Franja Costera en Emergencia</strong>').addTo(map);
 
-            // Leer Google Sheets con PapaParse
-            if (GOOGLE_SHEET_CSV_URL) {
-                Papa.parse(GOOGLE_SHEET_CSV_URL, {
-                    download: true, header: true, skipEmptyLines: true,
-                    complete: function(results) {
-                        results.data.forEach((row, idx) => {
-                            const lat = parseFloat(row.Latitud); const lng = parseFloat(row.Longitud);
-                            if (!isNaN(lat) && !isNaN(lng)) {
-                                userSubmittedPins.push({ id: 'csv-' + idx, lat, lng, title: row['Título'] || 'Reporte', category: (row.Tipo || 'enrocado').toLowerCase(), desc: row['Descripción'] || '' });
-                            }
-                        });
-                        renderMapMarkers();
-                    }
-                });
-            }
             renderMapMarkers();
             setTimeout(() => map.invalidateSize(), 200);
         }
 
         function renderMapMarkers() {
             markersLayer.clearLayers();
-            [...userSubmittedPins, ...BASE_MAP_POINTS].forEach(pt => {
+            BASE_MAP_POINTS.forEach(pt => {
                 const meta = CATEGORY_META[pt.category] || CATEGORY_META.enrocado;
                 L.marker([pt.lat, pt.lng], { icon: createPulsingIcon(meta.color) })
                  .bindPopup(`<b>${pt.title}</b><br><span style="font-size:11px;color:#cbd5e1">${pt.desc}</span>`)
@@ -452,7 +483,129 @@
         }
         function centerOnBuenosAires() { if (map) map.flyTo([-8.1430, -79.0575], 14, { duration: 0.8 }); }
 
-        // 3. Simulador Canvas
+        // ==========================================
+        // 3. Lógica de Pestañas y Muro en Vivo (Supabase)
+        // ==========================================
+        function switchCommandTab(tab) {
+            const btnForm = document.getElementById('tabBtnForm');
+            const btnLive = document.getElementById('tabBtnLiveFeed');
+            const panelForm = document.getElementById('tabPanelForm');
+            const panelLive = document.getElementById('tabPanelLiveFeed');
+
+            if (tab === 'form') {
+                btnForm.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition flex items-center justify-center gap-2';
+                btnLive.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition flex items-center justify-center gap-2';
+                panelForm.classList.remove('hidden');
+                panelLive.classList.add('hidden');
+            } else {
+                btnLive.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition flex items-center justify-center gap-2';
+                btnForm.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition flex items-center justify-center gap-2';
+                panelLive.classList.remove('hidden');
+                panelForm.classList.add('hidden');
+                cargarComentarios(); // Cargar al abrir la pestaña
+            }
+            if (map) setTimeout(() => map.invalidateSize(), 150);
+        }
+
+        // Formatear fecha
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Crear el HTML de un comentario
+        function crearHtmlComentario(comentario) {
+            return `
+                <div class="p-3.5 rounded-xl bg-elevated/60 border hairline animate-slide-in">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-amber-400">${comentario.nombre || 'Vecino Anónimo'}</span>
+                        <span class="text-[10px] text-slate-500">${formatTime(comentario.created_at)}</span>
+                    </div>
+                    <p class="text-sm text-slate-200">${comentario.mensaje}</p>
+                </div>
+            `;
+        }
+
+        // Cargar comentarios iniciales
+        async function cargarComentarios() {
+            const lista = document.getElementById('liveCommentsList');
+            const loading = document.getElementById('loadingComments');
+            if (loading) loading.style.display = 'block';
+
+            const { data, error } = await supabaseClient
+                .from('comentarios')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(50);
+
+            if (loading) loading.style.display = 'none';
+
+            if (error) {
+                console.error('Error cargando comentarios:', error);
+                lista.innerHTML = '<div class="text-center text-sm text-red-400 py-4">Error al cargar los reportes.</div>';
+                return;
+            }
+
+            if (data.length === 0) {
+                lista.innerHTML = '<div class="text-center text-sm text-slate-400 py-4">Sé el primero en reportar algo en la zona.</div>';
+                return;
+            }
+
+            lista.innerHTML = data.map(crearHtmlComentario).join('');
+        }
+
+        // Enviar comentario
+        document.getElementById('liveCommentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitCommentBtn');
+            const nombre = document.getElementById('commentName').value.trim();
+            const mensaje = document.getElementById('commentMessage').value.trim();
+
+            if (!mensaje) return;
+
+            btn.disabled = true;
+            btn.innerHTML = 'Publicando...';
+
+            const { error } = await supabaseClient
+                .from('comentarios')
+                .insert([{ nombre: nombre || null, mensaje: mensaje }]);
+
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> Publicar en el Muro';
+            lucide.createIcons();
+
+            if (error) {
+                console.error('Error al enviar:', error);
+                alert('Hubo un error al publicar. Intenta de nuevo.');
+            } else {
+                document.getElementById('commentMessage').value = '';
+                // No hace falta recargar la lista, el tiempo real se encarga (o forzamos una recarga si falla)
+                cargarComentarios(); 
+            }
+        });
+
+        // Activar Tiempo Real de Supabase
+        function initRealtime() {
+            supabaseClient
+                .channel('custom-insert-channel')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comentarios' }, payload => {
+                    // Si la pestaña está visible, agregar el comentario al tope
+                    const lista = document.getElementById('liveCommentsList');
+                    if (lista && !document.getElementById('tabPanelLiveFeed').classList.contains('hidden')) {
+                        // Remover el mensaje de "sé el primero" o "cargando"
+                        if (lista.children.length === 1 && lista.children[0].innerText.includes('Sé el primero')) {
+                            lista.innerHTML = '';
+                        }
+                        const nuevoHtml = crearHtmlComentario(payload.new);
+                        lista.insertAdjacentHTML('afterbegin', nuevoHtml);
+                    }
+                })
+                .subscribe();
+        }
+
+        // ==========================================
+        // 4. Simulador Canvas
+        // ==========================================
         let simMode = 'current', simTime = 0, beachRecovery = 0;
         const sandParticles = Array.from({ length: 40 }, () => ({ x: Math.random(), y: 0.45 + Math.random() * 0.2, speed: 0.0018 + Math.random() * 0.002, r: 1.5 + Math.random() * 1.6 }));
         function setSimMode(mode) {
@@ -481,16 +634,20 @@
             requestAnimationFrame(animateCoastCanvas);
         }
 
-        // Utilidades
+        // ==========================================
+        // Utilidades y Arranque
+        // ==========================================
         function toggleAccordion(id) { const el = document.getElementById(id); el.classList.toggle('hidden'); document.getElementById(`icon-${id}`).style.transform = el.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)'; }
         window.addEventListener('scroll', () => { const doc = document.documentElement; const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100; document.getElementById('readingProgress').style.width = `${pct}%`; }, { passive: true });
         document.getElementById('mobileNavBtn').addEventListener('click', () => document.getElementById('mobileNavMenu').classList.toggle('hidden'));
 
-        // Arranque
         document.addEventListener('DOMContentLoaded', () => {
-            renderBentoGallery(); initLeafletMap(); 
+            renderBentoGallery(); 
+            initLeafletMap(); 
+            initRealtime(); // Iniciar escucha de comentarios en vivo
             const c = document.getElementById('coastCanvas'); c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
-            animateCoastCanvas(); lucide.createIcons();
+            animateCoastCanvas(); 
+            lucide.createIcons();
         });
     </script>
 </body>
