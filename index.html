@@ -502,18 +502,16 @@
                 btnForm.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition flex items-center justify-center gap-2';
                 panelLive.classList.remove('hidden');
                 panelForm.classList.add('hidden');
-                cargarComentarios(); // Cargar al abrir la pestaña
+                cargarComentarios(); 
             }
             if (map) setTimeout(() => map.invalidateSize(), 150);
         }
 
-        // Formatear fecha
         function formatTime(dateString) {
             const date = new Date(dateString);
             return date.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
         }
 
-        // Crear el HTML de un comentario
         function crearHtmlComentario(comentario) {
             return `
                 <div class="p-3.5 rounded-xl bg-elevated/60 border hairline animate-slide-in">
@@ -526,7 +524,6 @@
             `;
         }
 
-        // Cargar comentarios iniciales
         async function cargarComentarios() {
             const lista = document.getElementById('liveCommentsList');
             const loading = document.getElementById('loadingComments');
@@ -542,7 +539,7 @@
 
             if (error) {
                 console.error('Error cargando comentarios:', error);
-                lista.innerHTML = '<div class="text-center text-sm text-red-400 py-4">Error al cargar los reportes.</div>';
+                lista.innerHTML = '<div class="text-center text-sm text-red-400 py-4">Error: ' + error.message + '</div>';
                 return;
             }
 
@@ -551,10 +548,9 @@
                 return;
             }
 
-            lista.innerHTML = '<div class="text-center text-sm text-red-400 py-4">Error: ' + error.message + '</div>';
+            lista.innerHTML = data.map(crearHtmlComentario).join('');
         }
 
-        // Enviar comentario
         document.getElementById('liveCommentForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('submitCommentBtn');
@@ -579,20 +575,16 @@
                 alert('Error de Supabase: ' + error.message);
             } else {
                 document.getElementById('commentMessage').value = '';
-                // No hace falta recargar la lista, el tiempo real se encarga (o forzamos una recarga si falla)
                 cargarComentarios(); 
             }
         });
 
-        // Activar Tiempo Real de Supabase
         function initRealtime() {
             supabaseClient
                 .channel('custom-insert-channel')
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comentarios' }, payload => {
-                    // Si la pestaña está visible, agregar el comentario al tope
                     const lista = document.getElementById('liveCommentsList');
                     if (lista && !document.getElementById('tabPanelLiveFeed').classList.contains('hidden')) {
-                        // Remover el mensaje de "sé el primero" o "cargando"
                         if (lista.children.length === 1 && lista.children[0].innerText.includes('Sé el primero')) {
                             lista.innerHTML = '';
                         }
@@ -644,7 +636,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderBentoGallery(); 
             initLeafletMap(); 
-            initRealtime(); // Iniciar escucha de comentarios en vivo
+            initRealtime(); 
             const c = document.getElementById('coastCanvas'); c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
             animateCoastCanvas(); 
             lucide.createIcons();
