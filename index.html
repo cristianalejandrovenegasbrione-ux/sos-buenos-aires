@@ -71,8 +71,9 @@
             box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), inset 0 0 22px rgba(153, 27, 27, 0.28);
         }
 
-        /* Leaflet Map */
+        /* Leaflet Map Dark Mode (Aplicado a OpenStreetMap) */
         .leaflet-container { background: #090c10; font-family: 'Inter', sans-serif; z-index: 10; }
+        .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(1.1) brightness(0.9); }
         .leaflet-popup-content-wrapper { background: #0f141c; color: #f1f5f9; border: 1px solid rgba(241, 245, 249, 0.14); border-radius: 12px; }
         .leaflet-popup-tip { background: #0f141c; }
         .leaflet-popup-close-button { color: #94a3b8 !important; }
@@ -440,7 +441,6 @@
         function contieneMalasPalabras(texto) {
             if (!texto) return false;
             const textoNormalizado = normalizarTexto(texto);
-            // Revisa si alguna palabra de la lista está dentro del texto
             return PALABRAS_PROHIBIDAS.some(palabra => textoNormalizado.includes(palabra));
         }
 
@@ -494,7 +494,8 @@
 
         function initLeafletMap() {
             map = L.map('leafletMap').setView([-8.1430, -79.0575], 14);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
+            // CAMBIO IMPORTANTE: Se usa OpenStreetMap en lugar de CartoDB para evitar el error de API Key
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
             markersLayer = L.layerGroup().addTo(map);
             
             const dangerCoastline = [[-8.1565, -79.0472], [-8.1515, -79.0508], [-8.1442, -79.0570], [-8.1338, -79.0642], [-8.1210, -79.0725]];
@@ -613,7 +614,8 @@
                 alert('Error de Supabase: ' + error.message);
             } else {
                 document.getElementById('commentMessage').value = '';
-                cargarComentarios(); 
+                // CORRECCIÓN: Ya NO se llama a cargarComentarios() aquí para evitar la duplicación.
+                // El evento en tiempo real (initRealtime) se encargará de mostrarlo automáticamente.
             }
         });
 
