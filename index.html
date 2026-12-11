@@ -508,15 +508,15 @@
         }
 
         // ==========================================
-        // 2. Mapa Leaflet (Orilla Real + Controles Móvil)
+        // 2. Mapa Leaflet (Orilla Exacta + Controles Móvil)
         // ==========================================
         let map = null, markersLayer = null, darkBaseLayer = null, satelliteLayer = null, isSatellite = false;
 
         const BASE_MAP_POINTS = [
             { id: 'base-salaverry', title: 'Molón de Salaverry', lat: -8.2248, lng: -78.9835, category: 'causa', desc: 'Retención artificial de arena sur-norte que desabastece el litoral.' },
-            { id: 'pt-ba-sur', title: 'Buenos Aires Sur (Av. Colón)', lat: -8.1502, lng: -79.0598, category: 'enrocado', desc: 'Enrocado debilitado con filtraciones directas hacia calles y viviendas.' },
-            { id: 'pt-ba-centro', title: 'Buenos Aires Centro (La Sirena)', lat: -8.1428, lng: -79.0655, category: 'dengue', desc: 'Pozas estancadas detrás de las rocas y erosión severa del malecón.' },
-            { id: 'pt-ba-norte', title: 'Buenos Aires Norte', lat: -8.1342, lng: -79.0722, category: 'inundacion', desc: 'Pérdida total de playa y exposición directa ante oleajes anómalos.' },
+            { id: 'pt-ba-sur', title: 'Buenos Aires Sur (Av. Colón)', lat: -8.1502, lng: -79.0574, category: 'enrocado', desc: 'Enrocado debilitado con filtraciones directas hacia calles y viviendas.' },
+            { id: 'pt-ba-centro', title: 'Buenos Aires Centro (La Sirena)', lat: -8.1428, lng: -79.0631, category: 'dengue', desc: 'Pozas estancadas detrás de las rocas y erosión severa del malecón.' },
+            { id: 'pt-ba-norte', title: 'Buenos Aires Norte', lat: -8.1342, lng: -79.0698, category: 'inundacion', desc: 'Pérdida total de playa y exposición directa ante oleajes anómalos.' },
             { id: 'pt-huanchaco', title: 'Muelle de Huanchaco', lat: -8.0792, lng: -79.1268, category: 'dengue', desc: 'Extremo norte afectado por el déficit de sedimentos en la bahía.' }
         ];
 
@@ -535,7 +535,7 @@
 
         function initLeafletMap() {
             // Zoom abajo a la derecha para no tapar los textos arriba en celular
-            map = L.map('leafletMap', { zoomControl: false }).setView([-8.1428, -79.0655], 13);
+            map = L.map('leafletMap', { zoomControl: false }).setView([-8.1428, -79.0631], 13);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
 
             // Capa 1: Mapa oscuro de calles
@@ -553,30 +553,30 @@
 
             markersLayer = L.layerGroup().addTo(map);
 
-            // Trazo costero pegado a la orilla real del mar
+            // Trazo costero pegado al borde exacto de la orilla (Salaverry -> Buenos Aires -> Punta Huanchaco)
             const coastLinePoints = [
                 [-8.2248, -78.9835], // Punta Molón Salaverry
                 [-8.2175, -78.9832], // Salaverry Norte
-                [-8.2025, -78.9995], // Uripe
-                [-8.1845, -79.0205], // Las Delicias Sur
-                [-8.1675, -79.0398], // Las Delicias Centro
-                [-8.1562, -79.0532], // Límite Buenos Aires Sur
-                [-8.1502, -79.0598], // Buenos Aires Sur
-                [-8.1428, -79.0655], // Buenos Aires Centro (La Sirena)
-                [-8.1342, -79.0722], // Buenos Aires Norte
-                [-8.1210, -79.0825], // Huanchaquito Sur
-                [-8.1105, -79.0912], // Huanchaquito Bajo (orilla)
-                [-8.1018, -79.1005], // Curva bahía Huanchaco
-                [-8.0955, -79.1112], // Borde sur Huanchaco
-                [-8.0918, -79.1205], // Curva exterior El Boquerón
-                [-8.0878, -79.1258], // Orilla Huanchaco Sur
-                [-8.0830, -79.1270], // Orilla Av. La Rivera
+                [-8.2025, -78.9985], // Uripe
+                [-8.1845, -79.0182], // Las Delicias Sur
+                [-8.1675, -79.0375], // Las Delicias Centro
+                [-8.1562, -79.0508], // Límite Buenos Aires Sur
+                [-8.1502, -79.0574], // Buenos Aires Sur
+                [-8.1428, -79.0631], // Buenos Aires Centro (La Sirena)
+                [-8.1342, -79.0698], // Buenos Aires Norte
+                [-8.1210, -79.0804], // Huanchaquito Sur
+                [-8.1105, -79.0894], // Huanchaquito Bajo (orilla)
+                [-8.1018, -79.0992], // Curva bahía Huanchaco
+                [-8.0962, -79.1105], // Borde sur Huanchaco
+                [-8.0932, -79.1235], // Curva exterior El Boquerón (por el mar)
+                [-8.0885, -79.1272], // Punta sur Huanchaco (por el mar)
+                [-8.0832, -79.1275], // Orilla Av. La Rivera
                 [-8.0792, -79.1268], // Muelle de Huanchaco
                 [-8.0730, -79.1242], // Huanchaco Norte
                 [-8.0665, -79.1208]  // Salida norte
             ];
 
-            // Línea amarilla de corredor litoral (ruta de arena en el mar)
+            // Línea amarilla de corredor litoral (ruta de arena pegada a la orilla)
             L.polyline(coastLinePoints, {
                 color: '#f59e0b',
                 weight: 2.5,
@@ -584,18 +584,18 @@
                 opacity: 0.92
             }).bindPopup('<strong>Corredor Litoral Erosionado</strong><br><span style="font-size:11px;color:#cbd5e1">Ruta costera de transporte de arena bloqueada por el molón de Salaverry.</span>', POPUP_OPTIONS).addTo(map);
 
-            // Franja roja de emergencia crítica pegada al malecón de Buenos Aires
+            // Franja roja de emergencia crítica pegada al enrocado de Buenos Aires
             const buenosAiresCriticalZone = [
-                [-8.1565, -79.0528],
-                [-8.1502, -79.0594],
-                [-8.1428, -79.0651],
-                [-8.1342, -79.0718],
-                [-8.1275, -79.0768],
-                [-8.1288, -79.0788],
-                [-8.1355, -79.0738],
-                [-8.1442, -79.0671],
-                [-8.1515, -79.0614],
-                [-8.1578, -79.0548]
+                [-8.1565, -79.0504],
+                [-8.1502, -79.0570],
+                [-8.1428, -79.0627],
+                [-8.1342, -79.0694],
+                [-8.1275, -79.0746],
+                [-8.1288, -79.0764],
+                [-8.1355, -79.0712],
+                [-8.1442, -79.0645],
+                [-8.1515, -79.0588],
+                [-8.1578, -79.0522]
             ];
 
             L.polygon(buenosAiresCriticalZone, {
@@ -657,7 +657,7 @@
         }
 
         function centerOnBuenosAires() {
-            if (map) map.flyTo([-8.1428, -79.0655], 14, { duration: 0.8 });
+            if (map) map.flyTo([-8.1428, -79.0631], 14, { duration: 0.8 });
         }
 
         // ==========================================
@@ -849,27 +849,4 @@
             const landY = h * 0.72; ctx.fillStyle = '#0f141c'; ctx.fillRect(0, landY, w, h - landY);
             ctx.fillStyle = '#1e293b'; for (let i = 0; i < 7; i++) ctx.fillRect(w * (0.32 + i * 0.085), landY + h * 0.08, w * 0.065, h * 0.09);
             const molonX = w * 0.24; ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.moveTo(0, landY); ctx.lineTo(0, h * 0.56); ctx.quadraticCurveTo(molonX * 0.55, h * 0.54, molonX, h * 0.42); ctx.lineTo(molonX, landY); ctx.closePath(); ctx.fill();
-            if (beachRecovery > 0.02) { const bt = h * 0.13 * beachRecovery; ctx.fillStyle = `rgba(245, 158, 11, ${0.85 * beachRecovery})`; ctx.beginPath(); ctx.moveTo(molonX, landY); ctx.lineTo(molonX, landY - bt * 0.85); ctx.quadraticCurveTo(w * 0.58, landY - bt * 1.1, w, landY - bt * 0.75); ctx.lineTo(w, landY); ctx.closePath(); ctx.fill(); }
-            ctx.fillStyle = '#64748b'; ctx.fillRect(molonX - 4, h * 0.32, 8, landY - h * 0.32);
-            ctx.fillStyle = '#fbbf24'; sandParticles.forEach(p => { p.x += p.speed; if (simMode === 'current' && p.x > 0.23) p.x = 0.01; if (simMode === 'bypass' && p.x > 0.98) p.x = 0.01; const px = p.x * w; const py = (simMode === 'bypass' && p.x > 0.24) ? (landY - h * 0.06 + Math.sin(p.x * 18 + simTime) * 4) : (h * p.y + Math.sin(p.x * 20 + simTime) * 3); ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill(); });
-            requestAnimationFrame(animateCoastCanvas);
-        }
-
-        // ==========================================
-        // Utilidades y Arranque
-        // ==========================================
-        function toggleAccordion(id) { const el = document.getElementById(id); el.classList.toggle('hidden'); document.getElementById(`icon-${id}`).style.transform = el.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)'; }
-        window.addEventListener('scroll', () => { const doc = document.documentElement; const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100; document.getElementById('readingProgress').style.width = `${pct}%`; }, { passive: true });
-        document.getElementById('mobileNavBtn').addEventListener('click', () => document.getElementById('mobileNavMenu').classList.toggle('hidden'));
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderBentoGallery(); 
-            initLeafletMap(); 
-            initRealtime(); 
-            const c = document.getElementById('coastCanvas'); c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
-            animateCoastCanvas(); 
-            lucide.createIcons();
-        });
-    </script>
-</body>
-</html>
+            if (beachRecovery > 0.02) { const bt = h * 0
