@@ -482,10 +482,10 @@
         }
 
         // ==========================================
-        // 2. Mapa Leaflet
+        // 2. Mapa Leaflet (Con coordenadas corregidas)
         // ==========================================
         let map = null, markersLayer = null;
-        const BASE_MAP_POINTS = [{ id: 'base-salaverry', title: 'Puerto de Salaverry (Molón)', lat: -8.2215, lng: -78.9785, category: 'causa', desc: 'Bloqueo de sedimentos sur-norte.' }];
+        const BASE_MAP_POINTS = [{ id: 'base-salaverry', title: 'Molón de Salaverry', lat: -8.2245, lng: -78.9780, category: 'causa', desc: 'Bloqueo de sedimentos sur-norte que afecta a Buenos Aires.' }];
         const CATEGORY_META = { enrocado: { label: 'Enrocado', color: '#dc2626' }, inundacion: { label: 'Inundación', color: '#38bdf8' }, dengue: { label: 'Dengue', color: '#f59e0b' }, causa: { label: 'Causa Raíz', color: '#a855f7' } };
 
         function createPulsingIcon(color) {
@@ -493,12 +493,18 @@
         }
 
         function initLeafletMap() {
-            map = L.map('leafletMap').setView([-8.1430, -79.0575], 14);
-            // CAMBIO IMPORTANTE: Se usa OpenStreetMap en lugar de CartoDB para evitar el error de API Key
+            map = L.map('leafletMap').setView([-8.1430, -79.0575], 13);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
             markersLayer = L.layerGroup().addTo(map);
             
-            const dangerCoastline = [[-8.1565, -79.0472], [-8.1515, -79.0508], [-8.1442, -79.0570], [-8.1338, -79.0642], [-8.1210, -79.0725]];
+            // Coordenadas corregidas de la línea roja (desde Salaverry hasta Huanchaco)
+            const dangerCoastline = [
+                [-8.2245, -78.9780], // Molón Salaverry
+                [-8.1630, -79.0430], // Las Delicias
+                [-8.1350, -79.0620], // Buenos Aires (Víctor Larco)
+                [-8.1100, -79.0850], // Zona Intermedia
+                [-8.0790, -79.1200]  // Huanchaco
+            ];
             L.polyline(dangerCoastline, { color: '#ef4444', weight: 3, dashArray: '8, 8', opacity: 0.95 }).bindPopup('<strong>Franja Costera en Emergencia</strong>').addTo(map);
 
             renderMapMarkers();
@@ -592,10 +598,10 @@
 
             if (!mensaje) return;
 
-            // 🛡️ FILTRO DE PALABRAS: Revisa nombre y mensaje
+            // 🛡️ FILTRO DE PALABRAS
             if (contieneMalasPalabras(mensaje) || contieneMalasPalabras(nombre)) {
                 alert('⚠️ Por favor, mantengamos el respeto. Tu mensaje contiene lenguaje inapropiado y no será publicado.');
-                return; // Detiene el envío
+                return; 
             }
 
             btn.disabled = true;
@@ -614,8 +620,7 @@
                 alert('Error de Supabase: ' + error.message);
             } else {
                 document.getElementById('commentMessage').value = '';
-                // CORRECCIÓN: Ya NO se llama a cargarComentarios() aquí para evitar la duplicación.
-                // El evento en tiempo real (initRealtime) se encargará de mostrarlo automáticamente.
+                // No se llama a cargarComentarios() aquí para evitar el mensaje duplicado.
             }
         });
 
